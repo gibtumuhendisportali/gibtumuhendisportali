@@ -17,3 +17,16 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
 bucket_name = "gibtu-portal-media-dev"
+
+[env.production]
+vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://gibtumuhendisportali.vercel.app" }
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "gibtu-portal-prod"
+database_id = "0d1f8b4b-d246-407a-9216-0b6ba0b63a94"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "gibtu-portal-media-prod"
