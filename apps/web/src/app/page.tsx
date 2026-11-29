@@ -1,11 +1,40 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getDictionary } from "@gibtu/shared";
+import { getDictionary, type FeaturedAnnouncement } from "@gibtu/shared";
 import { EditorialPortalVisual } from "@/components/landing/EditorialPortalVisual";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { apiRequest } from "@/lib/api/client";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+async function loadFeaturedAnnouncement(
+  fallback: FeaturedAnnouncement,
+): Promise<FeaturedAnnouncement> {
+  try {
+    return await apiRequest<FeaturedAnnouncement>("/v1/public/announcement", {
+      cache: "no-store",
+    });
+  } catch {
+    return fallback;
+  }
+}
+
+export default async function HomePage() {
   const dict = getDictionary("tr");
+  const announcement = await loadFeaturedAnnouncement({
+    isVisible: true,
+    eyebrow: dict.landing.featuredEvent.eyebrow,
+    dayNumber: "3",
+    monthLabel: "Aralık",
+    dayCaption: "Dünya Mühendisler Günü",
+    statusBadge: dict.landing.featuredEvent.statusBadge,
+    title: dict.landing.featuredEvent.title,
+    description: dict.landing.featuredEvent.description,
+    note: dict.landing.featuredEvent.note,
+    ctaLabel: dict.landing.featuredEvent.cta,
+    ctaHref: "/register",
+    updatedAt: "2026-11-29T00:00:00Z",
+  });
 
   return (
     <div id="ana-sayfa" className="min-h-screen flex flex-col bg-paper text-ink">
@@ -228,56 +257,71 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. 3 Aralık Dünya Mühendisler Günü Etkinlik Tanıtım Alanı */}
-        <section id="etkinlikler" className="border-b border-border py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid border border-navy bg-navy text-paper lg:grid-cols-12">
-              <div className="flex flex-col justify-between border-b border-paper/20 p-7 sm:p-8 lg:col-span-4 lg:border-b-0 lg:border-r lg:p-10">
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brass">
-                  {dict.landing.featuredEvent.eyebrow}
-                </span>
-                <div className="my-6 sm:my-8">
-                  <p className="font-heading text-5xl font-semibold tracking-tight text-paper sm:text-6xl">
-                    3
-                  </p>
-                  <p className="mt-1 font-heading text-xl font-semibold uppercase tracking-[0.14em] text-brass">
-                    Aralık
-                  </p>
-                  <p className="mt-3 text-xs uppercase tracking-[0.14em] text-paper/70">
-                    Dünya Mühendisler Günü
-                  </p>
-                </div>
-                <div className="h-px w-16 bg-brass/70" aria-hidden="true" />
-              </div>
-
-              <div className="flex flex-col justify-between p-7 sm:p-8 lg:col-span-8 lg:p-10">
-                <div>
-                  <span className="inline-block border border-brass/60 px-3 py-1 text-xs font-medium text-brass">
-                    {dict.landing.featuredEvent.statusBadge}
+        {/* 5. Dinamik Öne Çıkan Duyuru / Etkinlik Tanıtım Alanı */}
+        {announcement.isVisible && (
+          <section id="etkinlikler" className="border-b border-border py-12 sm:py-16 lg:py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="grid border border-navy bg-navy text-paper lg:grid-cols-12">
+                <div className="flex flex-col justify-between border-b border-paper/20 p-7 sm:p-8 lg:col-span-4 lg:border-b-0 lg:border-r lg:p-10">
+                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brass">
+                    {announcement.eyebrow}
                   </span>
-                  <h2 className="mt-5 font-heading text-2xl font-semibold tracking-tight text-paper sm:text-3xl">
-                    {dict.landing.featuredEvent.title}
-                  </h2>
-                  <p className="mt-4 max-w-2xl text-base leading-relaxed text-paper/85">
-                    {dict.landing.featuredEvent.description}
-                  </p>
-                  <p className="mt-4 max-w-2xl border-l-2 border-brass/60 pl-4 text-xs leading-relaxed text-paper/70">
-                    {dict.landing.featuredEvent.note}
-                  </p>
+                  <div className="my-6 sm:my-8">
+                    <p className="font-heading text-5xl font-semibold tracking-tight text-paper sm:text-6xl">
+                      {announcement.dayNumber}
+                    </p>
+                    <p className="mt-1 font-heading text-xl font-semibold uppercase tracking-[0.14em] text-brass">
+                      {announcement.monthLabel}
+                    </p>
+                    <p className="mt-3 text-xs uppercase tracking-[0.14em] text-paper/70">
+                      {announcement.dayCaption}
+                    </p>
+                  </div>
+                  <div className="h-px w-16 bg-brass/70" aria-hidden="true" />
                 </div>
 
-                <div className="mt-8">
-                  <Link
-                    href="/register"
-                    className="inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
-                  >
-                    {dict.landing.featuredEvent.cta}
-                  </Link>
+                <div className="flex flex-col justify-between p-7 sm:p-8 lg:col-span-8 lg:p-10">
+                  <div>
+                    <span className="inline-block border border-brass/60 px-3 py-1 text-xs font-medium text-brass">
+                      {announcement.statusBadge}
+                    </span>
+                    <h2 className="mt-5 font-heading text-2xl font-semibold tracking-tight text-paper sm:text-3xl">
+                      {announcement.title}
+                    </h2>
+                    <p className="mt-4 max-w-2xl text-base leading-relaxed text-paper/85">
+                      {announcement.description}
+                    </p>
+                    {announcement.note && (
+                      <p className="mt-4 max-w-2xl border-l-2 border-brass/60 pl-4 text-xs leading-relaxed text-paper/70">
+                        {announcement.note}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-8">
+                    {announcement.ctaHref.startsWith("/") ? (
+                      <Link
+                        href={announcement.ctaHref}
+                        className="inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
+                      >
+                        {announcement.ctaLabel}
+                      </Link>
+                    ) : (
+                      <a
+                        href={announcement.ctaHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
+                      >
+                        {announcement.ctaLabel}
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       {/* 6. Kurumsal Footer ve KVKK Bağlantıları */}

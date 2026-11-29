@@ -121,6 +121,12 @@ export default async function DashboardPage() {
                 >
                   {dict.dashboard.adminCommunitiesLink}
                 </Link>
+                <Link
+                  href="/admin/announcement"
+                  className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
+                >
+                  {dict.dashboard.adminAnnouncementLink}
+                </Link>
               </>
             )}
             <form action="/auth/signout" method="post">

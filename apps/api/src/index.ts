@@ -10,6 +10,7 @@ import { createEventRoutes } from "./modules/events/routes";
 import { createIdentityRoutes } from "./modules/identity/routes";
 import { createMediaRoutes } from "./modules/media/routes";
 import { createProfileRoutes } from "./modules/profiles/routes";
+import { createPublicRoutes } from "./modules/public/routes";
 import { createTicketRoutes } from "./modules/tickets/routes";
 
 export interface AppOptions {
@@ -42,6 +43,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   v1.route("/auth", createAuthRoutes(options.auth));
+  v1.route("/public", createPublicRoutes());
   v1.route("/", createIdentityRoutes(options.auth));
   v1.route("/profile", createProfileRoutes(options.auth));
   v1.route("/directory", createDirectoryRoutes(options.auth));

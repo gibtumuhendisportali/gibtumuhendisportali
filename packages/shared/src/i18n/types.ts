@@ -187,6 +187,7 @@ export interface Dictionary {
     directoryVisibleText: string;
     adminQueueLink: string;
     adminCommunitiesLink: string;
+    adminAnnouncementLink: string;
     editProfileLink: string;
     directoryLink: string;
     eventsLink: string;
@@ -361,5 +362,25 @@ export interface Dictionary {
     organizerRoleLabel: string;
     grantSuccess: string;
     revokeSuccess: string;
+  };
+  adminAnnouncement: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToDashboard: string;
+    isVisibleLabel: string;
+    eyebrowLabel: string;
+    dayNumberLabel: string;
+    monthLabel: string;
+    dayCaptionLabel: string;
+    statusBadgeLabel: string;
+    titleLabel: string;
+    descriptionLabel: string;
+    noteLabel: string;
+    ctaLabel: string;
+    ctaHrefLabel: string;
+    saveButton: string;
+    savingButton: string;
+    saveSuccess: string;
   };
 }

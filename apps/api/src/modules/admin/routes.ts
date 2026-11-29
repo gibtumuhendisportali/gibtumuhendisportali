@@ -3,12 +3,17 @@ import {
   VERIFICATION_STATUSES,
   communityPermissionGrantSchema,
   communityPermissionRevokeSchema,
+  featuredAnnouncementUpdateSchema,
   verificationDecisionSchema,
   type AdminVerificationsListResponse,
   type ApiErrorResponse,
   type VerificationStatus,
 } from "@gibtu/shared";
 import type { Env } from "../../env";
+import {
+  getFeaturedAnnouncement,
+  upsertFeaturedAnnouncement,
+} from "../../lib/db/announcement";
 import {
   applyVerificationDecision,
   findUserById,
@@ -196,6 +201,39 @@ export function createAdminRoutes(options: AuthMiddlewareOptions = {}) {
     });
 
     return c.json({ status: "ok" }, 200);
+  });
+
+  admin.get("/announcement", async (c) => {
+    const item = await getFeaturedAnnouncement(c.env.DB);
+    return c.json(item, 200);
+  });
+
+  admin.put("/announcement", async (c) => {
+    const actor = c.get("currentMember");
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      const payload: ApiErrorResponse = {
+        error: { code: "INVALID_JSON", message: "Geçersiz JSON gövdesi." },
+      };
+      return c.json(payload, 400);
+    }
+
+    const parsed = featuredAnnouncementUpdateSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message ?? "Duyuru bilgileri geçersiz.",
+        },
+      };
+      return c.json(payload, 400);
+    }
+
+    const updated = await upsertFeaturedAnnouncement(c.env.DB, actor.id, parsed.data);
+    return c.json(updated, 200);
   });
 
   return admin;

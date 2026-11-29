@@ -5,4 +5,5 @@ export * from "./schemas/auth";
 export * from "./schemas/identity";
 export * from "./schemas/profile";
 export * from "./schemas/events";
+export * from "./schemas/announcement";
 export * from "./i18n/index";
