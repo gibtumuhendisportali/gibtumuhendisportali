@@ -19,7 +19,7 @@ binding = "MEDIA_BUCKET"
 bucket_name = "gibtu-portal-media-dev"
 
 [env.production]
-vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://gibtumuhendisportali.vercel.app" }
+vars = { ENVIRONMENT = "production", ALLOWED_ORIGINS = "https://gibtumuhendisportali.com,https://www.gibtumuhendisportali.com,https://gibtumuhendisportali.vercel.app" }
 
 [[env.production.d1_databases]]
 binding = "DB"

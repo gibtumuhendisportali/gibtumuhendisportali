@@ -73,7 +73,7 @@ export default async function EventVenueQrPage(props: {
   }
 
   const hdrs = await headers();
-  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "gibtumuhendisportali.vercel.app";
+  const host = hdrs.get("x-forwarded-host") ?? hdrs.get("host") ?? "gibtumuhendisportali.com";
   const proto = hdrs.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
   const checkInUrl = `${proto}://${host}/events/self-check-in?code=${encodeURIComponent(venueQr.checkinCode)}`;
 
