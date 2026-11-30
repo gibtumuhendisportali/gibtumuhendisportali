@@ -40,6 +40,7 @@ export function NetworkClient({
 
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [busyPostId, setBusyPostId] = useState<string | null>(null);
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const categoryLabels: Record<NetworkCategory, string> = {
@@ -136,13 +137,23 @@ export function NetworkClient({
 
   async function handleDelete(postId: string) {
     setBusyPostId(postId);
+    setError(null);
     try {
       const response = await fetch(`/api/portal/network/${postId}`, {
         method: "DELETE",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as {
+          error?: { message?: string };
+        };
+        setError(payload.error?.message ?? "Paylaşım silinemedi.");
+        return;
+      }
+      setConfirmDeletePostId(null);
       setPosts((prev) => prev.filter((p) => p.id !== postId));
       router.refresh();
+    } catch {
+      setError("Paylaşım silinirken bağlantı hatası oluştu.");
     } finally {
       setBusyPostId(null);
     }
@@ -322,12 +333,45 @@ export function NetworkClient({
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end gap-1">
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${categoryStyles[post.category]}`}
-                    >
-                      {categoryLabels[post.category]}
-                    </span>
+                  <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${categoryStyles[post.category]}`}
+                      >
+                        {categoryLabels[post.category]}
+                      </span>
+                      {post.canDelete && confirmDeletePostId !== post.id && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmDeletePostId(post.id)}
+                          aria-label={dict.deleteButton}
+                          className="rounded-full border border-red-200 bg-red-50/70 px-2.5 py-0.5 text-[11px] font-medium text-red-700 transition-colors hover:border-red-400 hover:bg-red-100 disabled:opacity-60"
+                        >
+                          {dict.deleteButton}
+                        </button>
+                      )}
+                      {post.canDelete && confirmDeletePostId === post.id && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleDelete(post.id)}
+                            className="rounded-full bg-red-700 px-2.5 py-0.5 text-[11px] font-semibold text-white transition-colors hover:bg-red-800 disabled:opacity-60"
+                          >
+                            {isBusy ? "Siliniyor..." : "Silmeyi Onayla"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => setConfirmDeletePostId(null)}
+                            className="rounded-full border border-border bg-paper px-2.5 py-0.5 text-[11px] font-medium text-muted hover:border-navy hover:text-navy"
+                          >
+                            Vazgeç
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <span className="text-[11px] text-muted">
                       {new Date(post.createdAt).toLocaleDateString("tr-TR", {
                         day: "2-digit",
@@ -376,17 +420,6 @@ export function NetworkClient({
                     >
                       {dict.viewAuthorProfile} →
                     </Link>
-
-                    {post.canDelete && (
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleDelete(post.id)}
-                        className="rounded-lg border border-border bg-paper px-3 py-1 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800"
-                      >
-                        {dict.deleteButton}
-                      </button>
-                    )}
                   </div>
                 </div>
 
