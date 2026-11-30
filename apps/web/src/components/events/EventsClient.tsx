@@ -253,6 +253,7 @@ export function EventsClient({
             return (
               <article
                 key={item.id}
+                id={`event-${item.id}`}
                 className="flex flex-col justify-between border border-border bg-surface p-6"
               >
                 <div>

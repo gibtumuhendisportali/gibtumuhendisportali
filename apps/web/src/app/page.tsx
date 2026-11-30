@@ -192,22 +192,108 @@ export default async function HomePage() {
                 )}
 
                 <div className="grid gap-8 lg:grid-cols-12">
-                  <div className="lg:col-span-8">
-                    <div className="mb-6">
-                      <p className="text-xs font-medium uppercase tracking-widest text-brass">
-                        {dict.network.eyebrow}
-                      </p>
-                      <h1 className="mt-1 font-heading text-2xl font-semibold text-navy sm:text-3xl">
-                        {dict.network.title}
-                      </h1>
-                      <p className="mt-1 text-sm text-muted">{dict.network.subtitle}</p>
-                    </div>
+                  <div className="lg:col-span-8 space-y-8">
+                    {upcomingEvents.length > 0 && (
+                      <section className="border border-brass bg-surface p-5 sm:p-6 space-y-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brass">
+                              {dict.events.eyebrow}
+                            </p>
+                            <h2 className="mt-0.5 font-heading text-xl font-semibold text-navy">
+                              Yaklaşan Etkinlikler
+                            </h2>
+                          </div>
+                          <Link
+                            href="/events"
+                            className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                          >
+                            Tümünü Gör →
+                          </Link>
+                        </div>
 
-                    <NetworkClient
-                      initialPosts={feed.items}
-                      dict={dict.network}
-                      dashboardDict={dict.dashboard}
-                    />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          {upcomingEvents.map((ev) => {
+                            const isRegistered = ev.myRegistrationStatus === "confirmed";
+                            const isFull = ev.registeredCount >= ev.capacity;
+                            return (
+                              <div
+                                key={ev.id}
+                                className="flex flex-col justify-between border border-border bg-paper p-4 space-y-3"
+                              >
+                                <div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="text-[11px] font-medium uppercase tracking-wide text-brass">
+                                      {ev.communityName ?? dict.events.platformWideLabel}
+                                    </span>
+                                    <span className="text-[11px] text-muted">
+                                      {ev.registeredCount} / {ev.capacity}
+                                    </span>
+                                  </div>
+                                  <h3 className="mt-1 font-heading text-base font-semibold text-navy">
+                                    {ev.title}
+                                  </h3>
+                                  <p className="mt-1 text-xs text-muted">
+                                    {new Date(ev.startsAt).toLocaleString("tr-TR", {
+                                      day: "2-digit",
+                                      month: "long",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}{" "}
+                                    · {ev.location}
+                                  </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2 pt-1">
+                                  {isRegistered ? (
+                                    <>
+                                      <span className="border border-sage bg-surface px-2.5 py-1 text-[11px] font-medium text-navy">
+                                        {dict.events.registeredBadge}
+                                      </span>
+                                      <Link
+                                        href="/tickets"
+                                        className="border border-navy bg-navy px-3 py-1 text-[11px] font-medium text-surface"
+                                      >
+                                        {dict.events.viewTicketLink}
+                                      </Link>
+                                    </>
+                                  ) : isFull ? (
+                                    <span className="border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted">
+                                      {dict.events.fullBadge}
+                                    </span>
+                                  ) : (
+                                    <Link
+                                      href={`/events#event-${ev.id}`}
+                                      className="border border-navy bg-navy px-3.5 py-1.5 text-xs font-medium text-surface transition-opacity hover:opacity-90"
+                                    >
+                                      {dict.events.registerButton} →
+                                    </Link>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
+
+                    <div>
+                      <div className="mb-6">
+                        <p className="text-xs font-medium uppercase tracking-widest text-brass">
+                          {dict.network.eyebrow}
+                        </p>
+                        <h1 className="mt-1 font-heading text-2xl font-semibold text-navy sm:text-3xl">
+                          {dict.network.title}
+                        </h1>
+                        <p className="mt-1 text-sm text-muted">{dict.network.subtitle}</p>
+                      </div>
+
+                      <NetworkClient
+                        initialPosts={feed.items}
+                        dict={dict.network}
+                        dashboardDict={dict.dashboard}
+                      />
+                    </div>
                   </div>
 
                   <aside className="space-y-6 lg:col-span-4">
