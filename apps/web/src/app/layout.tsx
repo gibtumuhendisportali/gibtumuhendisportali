@@ -1,12 +1,35 @@
 import type { Metadata } from "next";
 import { getDictionary } from "@gibtu/shared";
+import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const dict = getDictionary("tr");
 
 export const metadata: Metadata = {
-  title: dict.meta.siteTitle,
+  metadataBase: getSiteUrl(),
+  title: {
+    default: dict.meta.siteTitle,
+    template: `%s | ${dict.meta.siteTitle}`,
+  },
   description: dict.meta.siteDescription,
+  applicationName: dict.common.brandName,
+  icons: {
+    icon: "/brand/gibtu-logo.png",
+    apple: "/brand/gibtu-logo.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    url: "/",
+    siteName: dict.common.brandName,
+    title: dict.meta.siteTitle,
+    description: dict.meta.siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: dict.meta.siteTitle,
+    description: dict.meta.siteDescription,
+  },
 };
 
 export default function RootLayout({
