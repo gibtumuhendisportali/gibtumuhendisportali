@@ -2,12 +2,12 @@ import type { Dictionary } from "./types";
 
 export const tr: Dictionary = {
   meta: {
-    siteTitle: "GİBTÜ Mühendislik Portalı",
+    siteTitle: "GİBTÜ Mühendis Portalı",
     siteDescription:
       "Gaziantep İslam Bilim ve Teknoloji Üniversitesi mühendislik öğrencileri ve mezunları için kurumsal ağ, etkinlik ve dijital bilet portalı.",
   },
   common: {
-    brandName: "GİBTÜ Mühendislik Portalı",
+    brandName: "GİBTÜ Mühendis Portalı",
     institutionNotice:
       "Yalnızca Gaziantep İslam Bilim ve Teknoloji Üniversitesi mühendislik öğrencileri ve mezunlarına özeldir.",
     phaseZeroBadge: "Kurumsal Ağ",
@@ -29,7 +29,7 @@ export const tr: Dictionary = {
   landing: {
     eyebrow: "Gaziantep İslam Bilim ve Teknoloji Üniversitesi • Mühendislik",
     headline: "Mühendislikte bağ kur, birlikte ilerle.",
-    lead: "GİBTÜ Mühendislik Portalı; mühendislik öğrencileri ile mezunları doğrulanmış tek bir kurumsal çatı altında buluşturan, teknik etkinlikleri ve mesleki dayanışmayı kalıcı hale getiren uzun vadeli bir ağdır.",
+    lead: "GİBTÜ Mühendis Portalı; mühendislik öğrencileri ile mezunları doğrulanmış tek bir kurumsal çatı altında buluşturan, teknik etkinlikleri ve mesleki dayanışmayı kalıcı hale getiren uzun vadeli bir ağdır.",
     primaryCta: "Kayıt Ol",
     secondaryCta: "Giriş Yap",
     exploreLink: "Portal yapısını incele",
@@ -146,16 +146,16 @@ export const tr: Dictionary = {
       kvkkLink: "KVKK Aydınlatma ve Gizlilik İlkeleri",
       privacySummary:
         "Üye profilleri dizinde varsayılan olarak gizlidir. İletişim ve profesyonel bağlantılar için ayrı görünürlük kontrolleri uygulanır.",
-      copyright: "GİBTÜ Mühendislik Portalı • Kurucu Katkı: YAZEK & REP",
+      copyright: "GİBTÜ Mühendis Portalı • Kurucu Katkı: YAZEK & REP",
     },
     footerNote:
-      "GİBTÜ Mühendislik Portalı — Kurucu Katkı: YAZEK & REP. Kurumsal Öğrenci ve Mezun Ağı.",
+      "GİBTÜ Mühendis Portalı — Kurucu Katkı: YAZEK & REP. Kurumsal Öğrenci ve Mezun Ağı.",
   },
   kvkk: {
     eyebrow: "Gizlilik ve Veri Koruma",
     title: "KVKK Aydınlatma ve Gizlilik İlkeleri",
     intro:
-      "GİBTÜ Mühendislik Portalı, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ilkeleri gözetilerek veri minimizasyonu ve açık kullanıcı kontrolü temelinde tasarlanmıştır.",
+      "GİBTÜ Mühendis Portalı, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) ilkeleri gözetilerek veri minimizasyonu ve açık kullanıcı kontrolü temelinde tasarlanmıştır.",
     sections: [
       {
         title: "1. Veri Minimizasyonu",
@@ -474,7 +474,7 @@ export const tr: Dictionary = {
     eyebrow: "Kurumsal Üyelik Başvurusu",
     title: "Öğrenci veya Mezun Bilgilerinizi Tamamlayın",
     subtitle:
-      "E-posta adresiniz doğrulandı. GİBTÜ Mühendislik Portalı üyeliğinizin yönetici onayına sunulması için aşağıdaki bilgileri doldurun.",
+      "E-posta adresiniz doğrulandı. GİBTÜ Mühendis Portalı üyeliğinizin yönetici onayına sunulması için aşağıdaki bilgileri doldurun.",
     fullNameLabel: "Ad Soyad",
     userTypeLabel: "Durumunuz",
     studentOption: "GİBTÜ Mühendislik Öğrencisi",

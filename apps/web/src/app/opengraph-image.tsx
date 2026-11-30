@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { getDictionary } from "@gibtu/shared";
 
 export const runtime = "nodejs";
-export const alt = "GİBTÜ Mühendislik Portalı";
+export const alt = "GİBTÜ Mühendis Portalı";
 export const size = {
   width: 1200,
   height: 630,
