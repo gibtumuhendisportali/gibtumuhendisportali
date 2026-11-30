@@ -20,7 +20,7 @@ function LoginForm() {
       : errorParam === "signout"
         ? dict.auth.login.signoutError
         : null;
-  const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/dashboard");
+  const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

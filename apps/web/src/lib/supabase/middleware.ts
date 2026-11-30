@@ -116,10 +116,10 @@ export async function updateSession(
   }
 
   if (user && user.email_confirmed_at && isGuestOnlyPath(pathname)) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return copyCookies(response, NextResponse.redirect(dashboardUrl));
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return copyCookies(response, NextResponse.redirect(homeUrl));
   }
 
   return response;

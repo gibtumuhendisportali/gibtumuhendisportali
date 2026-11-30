@@ -151,7 +151,7 @@ describe("Middleware updateSession behavior (mocked Supabase)", () => {
     });
 
     assert.equal(res.status, 307);
-    assert.equal(res.headers.get("location"), "https://portal.example.com/dashboard");
+    assert.equal(res.headers.get("location"), "https://portal.example.com/");
     const cookie = res.cookies.get("sb-access-token");
     assert.ok(cookie);
     assert.equal(cookie.value, "refreshed-token");
@@ -281,7 +281,7 @@ describe("Auth callback route handler (mocked Supabase)", () => {
     }));
 
     assert.equal(res.status, 307);
-    assert.equal(res.headers.get("location"), "https://portal.example.com/dashboard");
+    assert.equal(res.headers.get("location"), "https://portal.example.com/");
   });
 });
 

@@ -29,7 +29,7 @@ export async function handleAuthCallback(
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const rawType = searchParams.get("type");
-  const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/dashboard");
+  const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/");
 
   const supabase = await getClient();
   if (!supabase) {
