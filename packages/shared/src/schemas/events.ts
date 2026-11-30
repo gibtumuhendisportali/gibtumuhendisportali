@@ -27,6 +27,20 @@ export const eventCreateSchema = z
       .min(1, "Kontenjan en az 1 olmalıdır.")
       .max(5000, "Kontenjan en fazla 5000 olabilir."),
     status: z.enum(["draft", "published"]).default("published"),
+    badgeTitle: z
+      .string()
+      .trim()
+      .max(100, "Rozet adı en fazla 100 karakter olabilir.")
+      .transform((val) => (val === "" ? null : val))
+      .nullable()
+      .optional(),
+    badgeDescription: z
+      .string()
+      .trim()
+      .max(240, "Rozet açıklaması en fazla 240 karakter olabilir.")
+      .transform((val) => (val === "" ? null : val))
+      .nullable()
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (new Date(data.endsAt).getTime() <= new Date(data.startsAt).getTime()) {
@@ -59,6 +73,8 @@ export const eventItemSchema = z.object({
   capacity: z.number().int(),
   registeredCount: z.number().int(),
   status: z.enum(EVENT_STATUSES),
+  badgeTitle: z.string().nullable().optional(),
+  badgeDescription: z.string().nullable().optional(),
   myRegistrationStatus: z.enum(["confirmed", "cancelled"]).nullable(),
   myTicketStatus: z.enum(TICKET_STATUSES).nullable(),
 });
@@ -133,3 +149,34 @@ export const eventAttendeesResponseSchema = z.object({
 });
 
 export type EventAttendeesResponse = z.infer<typeof eventAttendeesResponseSchema>;
+
+export const venueQrResponseSchema = z.object({
+  eventId: z.string(),
+  eventTitle: z.string(),
+  checkinCode: z.string(),
+  badgeTitle: z.string().nullable(),
+});
+
+export type VenueQrResponse = z.infer<typeof venueQrResponseSchema>;
+
+export const selfCheckInRequestSchema = z.object({
+  eventId: z.string().trim().min(1).optional(),
+  code: z.string().trim().min(6, "Geçerli bir etkinlik yoklama kodu giriniz."),
+});
+
+export type SelfCheckInRequestInput = z.infer<typeof selfCheckInRequestSchema>;
+
+export const selfCheckInResponseSchema = z.object({
+  result: z.enum(["checked_in", "already_checked_in"]),
+  eventId: z.string(),
+  eventTitle: z.string(),
+  checkedInAt: z.string(),
+  awardedBadge: z
+    .object({
+      badgeTitle: z.string(),
+      badgeDescription: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export type SelfCheckInResponse = z.infer<typeof selfCheckInResponseSchema>;

@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { ENGINEERING_DEPARTMENTS, USER_TYPES } from "../constants/domain";
+import {
+  EMPLOYMENT_STATUSES,
+  ENGINEERING_DEPARTMENTS,
+  USER_TYPES,
+} from "../constants/domain";
 
 function isSafeHttpsUrl(value: string): boolean {
   try {
@@ -52,6 +56,14 @@ export const profileUpdateSchema = z.object({
     .transform((val) => (val === "" ? null : val))
     .nullable()
     .optional(),
+  jobTitle: z
+    .string()
+    .trim()
+    .max(100, "Pozisyon en fazla 100 karakter olabilir.")
+    .transform((val) => (val === "" ? null : val))
+    .nullable()
+    .optional(),
+  employmentStatus: z.enum(EMPLOYMENT_STATUSES).nullable().optional(),
   city: z
     .string()
     .trim()
@@ -70,13 +82,25 @@ export const profileUpdateSchema = z.object({
     .array(z.string().trim().min(1).max(40))
     .max(12, "En fazla 12 yetkinlik eklenebilir.")
     .default([]),
+  interests: z
+    .array(z.string().trim().min(1).max(40))
+    .max(12, "En fazla 12 ilgi alanı eklenebilir.")
+    .default([]),
   contactEmail: optionalContactEmailSchema,
+  phone: z
+    .string()
+    .trim()
+    .max(30, "Telefon numarası en fazla 30 karakter olabilir.")
+    .transform((val) => (val === "" ? null : val))
+    .nullable()
+    .optional(),
   linkedinUrl: optionalHttpsUrlSchema,
   githubUrl: optionalHttpsUrlSchema,
   websiteUrl: optionalHttpsUrlSchema,
   directoryVisible: z.boolean(),
   showContactInfo: z.boolean(),
   showProfessionalLinks: z.boolean(),
+  showCv: z.boolean().default(false),
 });
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
@@ -100,17 +124,38 @@ export const directoryMemberSchema = z.object({
   graduationYear: z.number().int().nullable(),
   headline: z.string().nullable(),
   company: z.string().nullable(),
+  jobTitle: z.string().nullable(),
+  employmentStatus: z.enum(EMPLOYMENT_STATUSES).nullable(),
   city: z.string().nullable(),
   bio: z.string().nullable(),
   skills: z.array(z.string()),
+  interests: z.array(z.string()),
   avatarKey: z.string().nullable(),
+  cvKey: z.string().nullable(),
   contactEmail: z.string().nullable(),
+  phone: z.string().nullable(),
   linkedinUrl: z.string().nullable(),
   githubUrl: z.string().nullable(),
   websiteUrl: z.string().nullable(),
 });
 
 export type DirectoryMember = z.infer<typeof directoryMemberSchema>;
+
+export const memberBadgeSchema = z.object({
+  id: z.string(),
+  eventId: z.string().nullable(),
+  badgeTitle: z.string(),
+  badgeDescription: z.string().nullable(),
+  awardedAt: z.string(),
+});
+
+export type MemberBadge = z.infer<typeof memberBadgeSchema>;
+
+export const memberProfileDetailSchema = directoryMemberSchema.extend({
+  badges: z.array(memberBadgeSchema),
+});
+
+export type MemberProfileDetail = z.infer<typeof memberProfileDetailSchema>;
 
 export const directoryListResponseSchema = z.object({
   items: z.array(directoryMemberSchema),

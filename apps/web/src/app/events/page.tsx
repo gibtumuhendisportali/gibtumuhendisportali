@@ -79,6 +79,12 @@ export default async function EventsPage() {
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <Link
+              href="/events/self-check-in"
+              className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
+            >
+              {dict.events.selfCheckInLink}
+            </Link>
+            <Link
               href="/tickets"
               className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
             >

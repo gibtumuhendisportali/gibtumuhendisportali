@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import {
   eventCreateSchema,
   eventStatusUpdateSchema,
+  selfCheckInRequestSchema,
   type ApiErrorResponse,
   type EventsListResponse,
 } from "@gibtu/shared";
@@ -11,9 +12,11 @@ import {
   canManageEventScope,
   createEventRecord,
   findEventById,
+  getOrCreateVenueCheckInCode,
   listEventAttendees,
   listEventsForMember,
   registerForEvent,
+  selfCheckInByVenueCode,
   updateEventStatus,
 } from "../../lib/db/events";
 import { createRequireAuthMiddleware, type AuthMiddlewareOptions } from "../../middleware/auth";
@@ -216,6 +219,95 @@ export function createEventRoutes(options: AuthMiddlewareOptions = {}) {
 
     await updateEventStatus(c.env.DB, eventId, parsed.data.status);
     return c.json({ status: parsed.data.status }, 200);
+  });
+
+  events.get("/:eventId/venue-qr", async (c) => {
+    const member = c.get("currentMember");
+    const eventId = c.req.param("eventId");
+
+    const event = await findEventById(c.env.DB, eventId);
+    if (!event) {
+      const payload: ApiErrorResponse = {
+        error: { code: "NOT_FOUND", message: "Etkinlik bulunamadı." },
+      };
+      return c.json(payload, 404);
+    }
+
+    if (!canManageEventScope(member, event.community_id)) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: "FORBIDDEN",
+          message: "Bu etkinliğin salon QR kodunu görüntüleme yetkiniz yok.",
+        },
+      };
+      return c.json(payload, 403);
+    }
+
+    const venueQr = await getOrCreateVenueCheckInCode(c.env.DB, eventId);
+    if (!venueQr) {
+      const payload: ApiErrorResponse = {
+        error: { code: "NOT_FOUND", message: "Etkinlik bulunamadı." },
+      };
+      return c.json(payload, 404);
+    }
+
+    return c.json(venueQr, 200);
+  });
+
+  events.post("/self-check-in", async (c) => {
+    const member = c.get("currentMember");
+    const pepper = c.env.QR_TOKEN_PEPPER?.trim();
+    if (!pepper) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: "TICKETING_NOT_CONFIGURED",
+          message: "Bilet güvenlik anahtarı yapılandırılmamış.",
+        },
+      };
+      return c.json(payload, 503);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      const payload: ApiErrorResponse = {
+        error: { code: "INVALID_JSON", message: "Geçersiz JSON gövdesi." },
+      };
+      return c.json(payload, 400);
+    }
+
+    const parsed = selfCheckInRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message ?? "Geçersiz yoklama kodu.",
+        },
+      };
+      return c.json(payload, 400);
+    }
+
+    const outcome = await selfCheckInByVenueCode(c.env.DB, pepper, {
+      userId: member.id,
+      code: parsed.data.code,
+      ...(parsed.data.eventId ? { eventId: parsed.data.eventId } : {}),
+    });
+
+    if (!outcome.ok) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: outcome.code,
+          message:
+            outcome.code === "EVENT_FULL"
+              ? "Etkinlik kontenjanı dolmuştur."
+              : "Etkinlik yoklama kodu geçersiz veya etkinlik aktif değil.",
+        },
+      };
+      return c.json(payload, outcome.code === "EVENT_FULL" ? 409 : 404);
+    }
+
+    return c.json(outcome.data, 200);
   });
 
   return events;

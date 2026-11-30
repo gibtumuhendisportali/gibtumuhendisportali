@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   COMMUNITY_ROLES,
+  EMPLOYMENT_STATUSES,
   ENGINEERING_DEPARTMENTS,
   USER_ROLES,
   USER_TYPES,
@@ -81,17 +82,23 @@ export const meProfileSchema = z.object({
   graduationYear: z.number().int().nullable(),
   headline: z.string().nullable(),
   company: z.string().nullable(),
+  jobTitle: z.string().nullable(),
+  employmentStatus: z.enum(EMPLOYMENT_STATUSES).nullable(),
   city: z.string().nullable(),
   bio: z.string().nullable(),
   skills: z.array(z.string()),
+  interests: z.array(z.string()),
   contactEmail: z.string().nullable(),
+  phone: z.string().nullable(),
   linkedinUrl: z.string().nullable(),
   githubUrl: z.string().nullable(),
   websiteUrl: z.string().nullable(),
   avatarKey: z.string().nullable(),
+  cvKey: z.string().nullable(),
   directoryVisible: z.boolean(),
   showContactInfo: z.boolean(),
   showProfessionalLinks: z.boolean(),
+  showCv: z.boolean(),
 });
 
 export const meUserSchema = z.object({
@@ -198,3 +205,25 @@ export const communityPermissionRevokeSchema = z.object({
 });
 
 export type CommunityPermissionRevokeInput = z.infer<typeof communityPermissionRevokeSchema>;
+
+export const communityCreateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Topluluk adı en az 2 karakter olmalıdır.")
+    .max(120, "Topluluk adı en fazla 120 karakter olabilir."),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, "Kısa ad (slug) en az 2 karakter olmalıdır.")
+    .max(40, "Kısa ad (slug) en fazla 40 karakter olabilir.")
+    .regex(/^[a-z0-9-]+$/, "Kısa ad yalnızca küçük harf, rakam ve tire (-) içerebilir."),
+  description: z
+    .string()
+    .trim()
+    .max(400, "Açıklama en fazla 400 karakter olabilir.")
+    .optional(),
+});
+
+export type CommunityCreateInput = z.infer<typeof communityCreateSchema>;

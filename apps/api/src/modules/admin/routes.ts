@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import {
   VERIFICATION_STATUSES,
+  communityCreateSchema,
   communityPermissionGrantSchema,
   communityPermissionRevokeSchema,
   featuredAnnouncementUpdateSchema,
@@ -16,6 +17,7 @@ import {
 } from "../../lib/db/announcement";
 import {
   applyVerificationDecision,
+  createCommunityRecord,
   findUserById,
   grantCommunityPermission,
   listAdminCommunitiesAndMembers,
@@ -121,6 +123,44 @@ export function createAdminRoutes(options: AuthMiddlewareOptions = {}) {
   admin.get("/communities", async (c) => {
     const data = await listAdminCommunitiesAndMembers(c.env.DB);
     return c.json(data, 200);
+  });
+
+  admin.post("/communities", async (c) => {
+    const actor = c.get("currentMember");
+
+    let rawBody: unknown;
+    try {
+      rawBody = await c.req.json();
+    } catch {
+      const payload: ApiErrorResponse = {
+        error: { code: "INVALID_JSON", message: "Geçersiz JSON gövdesi." },
+      };
+      return c.json(payload, 400);
+    }
+
+    const parsed = communityCreateSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: parsed.error.issues[0]?.message ?? "Topluluk bilgileri geçersiz.",
+        },
+      };
+      return c.json(payload, 400);
+    }
+
+    const outcome = await createCommunityRecord(c.env.DB, actor.id, parsed.data);
+    if (!outcome.ok) {
+      const payload: ApiErrorResponse = {
+        error: {
+          code: outcome.code,
+          message: "Bu kısa kod (slug) ile kayıtlı bir topluluk zaten mevcut.",
+        },
+      };
+      return c.json(payload, 409);
+    }
+
+    return c.json(outcome.community, 201);
   });
 
   admin.post("/communities/permissions", async (c) => {

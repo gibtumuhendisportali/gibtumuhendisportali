@@ -43,3 +43,13 @@ export const ENGINEERING_DEPARTMENTS = [
   "Yapay Zeka ve Veri Mühendisliği",
 ] as const;
 export type EngineeringDepartment = (typeof ENGINEERING_DEPARTMENTS)[number];
+
+export const EMPLOYMENT_STATUSES = [
+  "working",
+  "seeking_job",
+  "seeking_internship",
+  "studying",
+  "entrepreneur",
+  "academic",
+] as const;
+export type EmploymentStatus = (typeof EMPLOYMENT_STATUSES)[number];

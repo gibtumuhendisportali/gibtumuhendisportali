@@ -55,3 +55,27 @@ const SAFE_AVATAR_KEY_REGEX = /^avatars\/[a-zA-Z0-9-]+\/[a-zA-Z0-9-]+\.(jpg|png|
 export function isSafeAvatarKey(key: string): boolean {
   return SAFE_AVATAR_KEY_REGEX.test(key);
 }
+
+export const CV_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function isPdfBytes(bytes: Uint8Array): boolean {
+  // "%PDF-"
+  return (
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}
+
+export function buildCvKey(userId: string): string {
+  return `cvs/${userId}/${crypto.randomUUID()}.pdf`;
+}
+
+const SAFE_CV_KEY_REGEX = /^cvs\/[a-zA-Z0-9-]+\/[a-zA-Z0-9-]+\.pdf$/;
+
+export function isSafeCvKey(key: string): boolean {
+  return SAFE_CV_KEY_REGEX.test(key);
+}

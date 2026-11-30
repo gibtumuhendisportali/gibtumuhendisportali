@@ -65,6 +65,8 @@ export function EventsClient({
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [capacity, setCapacity] = useState("60");
+  const [badgeTitle, setBadgeTitle] = useState("");
+  const [badgeDescription, setBadgeDescription] = useState("");
   const [creating, setCreating] = useState(false);
 
   async function handleRegister(eventId: string) {
@@ -191,6 +193,8 @@ export function EventsClient({
           endsAt: endsAtIso,
           capacity: Number(capacity),
           status: "published",
+          badgeTitle: badgeTitle.trim() === "" ? null : badgeTitle.trim(),
+          badgeDescription: badgeDescription.trim() === "" ? null : badgeDescription.trim(),
         }),
       });
 
@@ -209,6 +213,8 @@ export function EventsClient({
       setStartsAt("");
       setEndsAt("");
       setCapacity("60");
+      setBadgeTitle("");
+      setBadgeDescription("");
       setActionMessage(dict.createSuccess);
       router.refresh();
       window.location.reload();
@@ -324,6 +330,12 @@ export function EventsClient({
                       (item.communityId !== null &&
                         manageableCommunityIds.has(item.communityId))) && (
                       <>
+                        <Link
+                          href={`/events/${item.id}/venue-qr`}
+                          className="border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                        >
+                          {dict.venueQrLink}
+                        </Link>
                         <Link
                           href={`/events/${item.id}/attendees`}
                           className="border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
@@ -456,6 +468,32 @@ export function EventsClient({
                 max={5000}
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
+                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+                {dict.badgeTitleLabel}
+              </label>
+              <input
+                type="text"
+                maxLength={100}
+                value={badgeTitle}
+                onChange={(e) => setBadgeTitle(e.target.value)}
+                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+                {dict.badgeDescriptionLabel}
+              </label>
+              <input
+                type="text"
+                maxLength={240}
+                value={badgeDescription}
+                onChange={(e) => setBadgeDescription(e.target.value)}
                 className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>

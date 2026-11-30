@@ -2,7 +2,13 @@
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import Image from "next/image";
-import { getDictionary, profileUpdateSchema, type MeResponse } from "@gibtu/shared";
+import {
+  EMPLOYMENT_STATUSES,
+  getDictionary,
+  profileUpdateSchema,
+  type EmploymentStatus,
+  type MeResponse,
+} from "@gibtu/shared";
 
 const dict = getDictionary("tr");
 
@@ -14,6 +20,13 @@ function avatarKeyToUrl(avatarKey: string | null): string | null {
   return `/api/portal/media/avatar/${encodeURIComponent(parts[1] ?? "")}/${encodeURIComponent(parts[2] ?? "")}`;
 }
 
+function cvKeyToUrl(cvKey: string | null): string | null {
+  if (!cvKey) return null;
+  const parts = cvKey.split("/");
+  if (parts.length !== 3 || parts[0] !== "cvs") return null;
+  return `/api/portal/media/cv/${encodeURIComponent(parts[1] ?? "")}/${encodeURIComponent(parts[2] ?? "")}`;
+}
+
 interface ProfileEditorClientProps {
   initialProfile: NonNullable<MeResponse["profile"]>;
 }
@@ -22,10 +35,16 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   const [fullName, setFullName] = useState(initialProfile.fullName);
   const [headline, setHeadline] = useState(initialProfile.headline ?? "");
   const [company, setCompany] = useState(initialProfile.company ?? "");
+  const [jobTitle, setJobTitle] = useState(initialProfile.jobTitle ?? "");
+  const [employmentStatus, setEmploymentStatus] = useState<string>(
+    initialProfile.employmentStatus ?? "",
+  );
   const [city, setCity] = useState(initialProfile.city ?? "");
   const [bio, setBio] = useState(initialProfile.bio ?? "");
   const [skillsText, setSkillsText] = useState(initialProfile.skills.join(", "));
+  const [interestsText, setInterestsText] = useState(initialProfile.interests.join(", "));
   const [contactEmail, setContactEmail] = useState(initialProfile.contactEmail ?? "");
+  const [phone, setPhone] = useState(initialProfile.phone ?? "");
   const [linkedinUrl, setLinkedinUrl] = useState(initialProfile.linkedinUrl ?? "");
   const [githubUrl, setGithubUrl] = useState(initialProfile.githubUrl ?? "");
   const [websiteUrl, setWebsiteUrl] = useState(initialProfile.websiteUrl ?? "");
@@ -35,14 +54,18 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   const [showProfessionalLinks, setShowProfessionalLinks] = useState(
     initialProfile.showProfessionalLinks,
   );
+  const [showCv, setShowCv] = useState(initialProfile.showCv);
 
   const [avatarKey, setAvatarKey] = useState<string | null>(initialProfile.avatarKey);
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [cvKey, setCvKey] = useState<string | null>(initialProfile.cvKey);
+  const [cvBusy, setCvBusy] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const avatarUrl = avatarKeyToUrl(avatarKey);
+  const cvUrl = cvKeyToUrl(cvKey);
 
   async function handleAvatarUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -103,6 +126,65 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
     }
   }
 
+  async function handleCvUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setCvBusy(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch("/api/portal/profile/cv", {
+        method: "POST",
+        body: formData,
+      });
+
+      const body = (await response.json().catch(() => null)) as {
+        cvKey?: string | null;
+        error?: { message?: string };
+      } | null;
+
+      if (!response.ok || !body?.cvKey) {
+        setErrorMessage(body?.error?.message ?? dict.auth.genericError);
+        return;
+      }
+
+      setCvKey(body.cvKey);
+      setSuccessMessage(dict.profile.cvSuccess);
+    } catch {
+      setErrorMessage(dict.auth.genericError);
+    } finally {
+      setCvBusy(false);
+      event.target.value = "";
+    }
+  }
+
+  async function handleCvRemove() {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setCvBusy(true);
+
+    try {
+      const response = await fetch("/api/portal/profile/cv", {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        setErrorMessage(dict.auth.genericError);
+        return;
+      }
+      setCvKey(null);
+      setSuccessMessage(dict.profile.cvRemoved);
+    } catch {
+      setErrorMessage(dict.auth.genericError);
+    } finally {
+      setCvBusy(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage(null);
@@ -113,20 +195,31 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const interests = interestsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const parsed = profileUpdateSchema.safeParse({
       fullName,
       headline,
       company,
+      jobTitle,
+      employmentStatus:
+        employmentStatus === "" ? null : (employmentStatus as EmploymentStatus),
       city,
       bio,
       skills,
+      interests,
       contactEmail,
+      phone,
       linkedinUrl,
       githubUrl,
       websiteUrl,
       directoryVisible,
       showContactInfo,
       showProfessionalLinks,
+      showCv,
     });
 
     if (!parsed.success) {
@@ -273,6 +366,48 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
             </div>
 
             <div>
+              <label htmlFor="jobTitle" className="block text-xs font-medium text-navy">
+                {dict.profile.jobTitleLabel}
+              </label>
+              <input
+                id="jobTitle"
+                type="text"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="employmentStatus" className="block text-xs font-medium text-navy">
+                {dict.profile.employmentStatusLabel}
+              </label>
+              <select
+                id="employmentStatus"
+                value={employmentStatus}
+                onChange={(e) => setEmploymentStatus(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              >
+                <option value="">{dict.profile.employmentStatusPlaceholder}</option>
+                {EMPLOYMENT_STATUSES.map((status) => {
+                  const labels: Record<EmploymentStatus, string> = {
+                    working: dict.profile.employmentStatusWorking,
+                    seeking_job: dict.profile.employmentStatusSeekingJob,
+                    seeking_internship: dict.profile.employmentStatusSeekingInternship,
+                    studying: dict.profile.employmentStatusStudying,
+                    entrepreneur: dict.profile.employmentStatusEntrepreneur,
+                    academic: dict.profile.employmentStatusAcademic,
+                  };
+                  return (
+                    <option key={status} value={status}>
+                      {labels[status]}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
+            <div>
               <label htmlFor="city" className="block text-xs font-medium text-navy">
                 {dict.profile.cityLabel}
               </label>
@@ -300,18 +435,74 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
             />
           </div>
 
-          <div>
-            <label htmlFor="skills" className="block text-xs font-medium text-navy">
-              {dict.profile.skillsLabel}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="skills" className="block text-xs font-medium text-navy">
+                {dict.profile.skillsLabel}
+              </label>
+              <input
+                id="skills"
+                type="text"
+                value={skillsText}
+                onChange={(e) => setSkillsText(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-ink-muted">{dict.profile.skillsHint}</p>
+            </div>
+
+            <div>
+              <label htmlFor="interests" className="block text-xs font-medium text-navy">
+                {dict.profile.interestsLabel}
+              </label>
+              <input
+                id="interests"
+                type="text"
+                value={interestsText}
+                onChange={(e) => setInterestsText(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-ink-muted">{dict.profile.interestsHint}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* CV Section */}
+        <section className="border border-border bg-surface p-6 space-y-3">
+          <h2 className="font-heading text-lg font-semibold text-navy">
+            {dict.profile.cvSectionTitle}
+          </h2>
+          <p className="text-xs text-ink-muted">{dict.profile.cvHint}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="cursor-pointer border border-navy bg-navy px-4 py-2 text-xs font-medium text-paper transition-opacity hover:opacity-90">
+              {cvBusy ? dict.profile.cvUploading : dict.profile.cvUploadButton}
+              <input
+                type="file"
+                accept="application/pdf"
+                disabled={cvBusy}
+                onChange={(e) => void handleCvUpload(e)}
+                className="hidden"
+              />
             </label>
-            <input
-              id="skills"
-              type="text"
-              value={skillsText}
-              onChange={(e) => setSkillsText(e.target.value)}
-              className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-            />
-            <p className="mt-1 text-xs text-ink-muted">{dict.profile.skillsHint}</p>
+            {cvUrl && (
+              <>
+                <a
+                  href={cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-border bg-paper px-4 py-2 text-xs font-medium text-navy hover:border-navy"
+                >
+                  {dict.profile.cvViewLink}
+                </a>
+                <button
+                  type="button"
+                  disabled={cvBusy}
+                  onClick={() => void handleCvRemove()}
+                  className="border border-border bg-paper px-4 py-2 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800"
+                >
+                  {dict.profile.cvRemoveButton}
+                </button>
+              </>
+            )}
           </div>
         </section>
 
@@ -331,6 +522,19 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
+                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="phone" className="block text-xs font-medium text-navy">
+                {dict.profile.phoneLabel}
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
@@ -429,6 +633,23 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
               </span>
               <span className="mt-0.5 block text-xs text-ink-muted">
                 {dict.profile.showLinksHint}
+              </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 border-t border-border pt-4">
+            <input
+              type="checkbox"
+              checked={showCv}
+              onChange={(e) => setShowCv(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium text-navy">
+                {dict.profile.showCvLabel}
+              </span>
+              <span className="mt-0.5 block text-xs text-ink-muted">
+                {dict.profile.showCvHint}
               </span>
             </span>
           </label>

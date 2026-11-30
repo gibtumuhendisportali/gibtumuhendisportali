@@ -134,10 +134,20 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
                     <p className="mt-1 text-xs text-ink-muted">
                       {member.department} • {member.entryYear}
                       {member.graduationYear ? ` – ${member.graduationYear}` : ""}
+                      {member.jobTitle ? ` • ${member.jobTitle}` : ""}
                       {member.company ? ` • ${member.company}` : ""}
                       {member.city ? ` (${member.city})` : ""}
                     </p>
                   </div>
+                </div>
+
+                <div className="mt-3">
+                  <Link
+                    href={`/members/${member.userId}`}
+                    className="inline-block border border-navy bg-paper px-3 py-1 text-xs font-medium text-navy hover:bg-navy hover:text-surface"
+                  >
+                    {dict.directory.viewProfileLink}
+                  </Link>
                 </div>
 
                 {member.bio && (

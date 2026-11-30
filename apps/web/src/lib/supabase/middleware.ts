@@ -8,6 +8,8 @@ const PROTECTED_PREFIXES = [
   "/admin",
   "/profile",
   "/directory",
+  "/members",
+  "/network",
   "/events",
   "/tickets",
   "/check-in",

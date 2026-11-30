@@ -74,6 +74,12 @@ export default async function DashboardPage() {
             {isVerifiedMember && (
               <>
                 <Link
+                  href="/network"
+                  className="border border-navy bg-navy px-3.5 py-1.5 text-sm font-medium text-surface hover:bg-navy/90"
+                >
+                  {dict.dashboard.networkLink}
+                </Link>
+                <Link
                   href="/directory"
                   className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
                 >

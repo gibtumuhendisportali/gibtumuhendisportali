@@ -190,6 +190,7 @@ export interface Dictionary {
     adminAnnouncementLink: string;
     editProfileLink: string;
     directoryLink: string;
+    networkLink: string;
     eventsLink: string;
     ticketsLink: string;
     checkInLink: string;
@@ -211,6 +212,10 @@ export interface Dictionary {
     checkedInBadge: string;
     viewTicketLink: string;
     attendeesLink: string;
+    venueQrLink: string;
+    selfCheckInLink: string;
+    badgeTitleLabel: string;
+    badgeDescriptionLabel: string;
     cancelEventButton: string;
     cancellingEventButton: string;
     cancelEventSuccess: string;
@@ -263,6 +268,25 @@ export interface Dictionary {
     checkedInSuccess: string;
     alreadyCheckedInNotice: string;
   };
+  selfCheckIn: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    codeInputLabel: string;
+    codeInputPlaceholder: string;
+    submitButton: string;
+    submittingButton: string;
+    cameraScanButton: string;
+    cameraStopButton: string;
+    cameraUnsupported: string;
+    successMessage: string;
+    alreadyCheckedInMessage: string;
+    badgeAwardedLabel: string;
+    venueQrEyebrow: string;
+    venueQrTitle: string;
+    venueQrHint: string;
+    venueQrCodeLabel: string;
+  };
   profile: {
     eyebrow: string;
     title: string;
@@ -280,15 +304,35 @@ export interface Dictionary {
     headlineLabel: string;
     headlinePlaceholder: string;
     companyLabel: string;
+    jobTitleLabel: string;
+    employmentStatusLabel: string;
+    employmentStatusPlaceholder: string;
+    employmentStatusWorking: string;
+    employmentStatusSeekingJob: string;
+    employmentStatusSeekingInternship: string;
+    employmentStatusStudying: string;
+    employmentStatusEntrepreneur: string;
+    employmentStatusAcademic: string;
     cityLabel: string;
     bioLabel: string;
     skillsLabel: string;
     skillsHint: string;
+    interestsLabel: string;
+    interestsHint: string;
     contactLinksSectionTitle: string;
     contactEmailLabel: string;
+    phoneLabel: string;
     linkedinLabel: string;
     githubLabel: string;
     websiteLabel: string;
+    cvSectionTitle: string;
+    cvHint: string;
+    cvUploadButton: string;
+    cvRemoveButton: string;
+    cvUploading: string;
+    cvSuccess: string;
+    cvRemoved: string;
+    cvViewLink: string;
     privacySectionTitle: string;
     directoryVisibleLabel: string;
     directoryVisibleHint: string;
@@ -296,6 +340,8 @@ export interface Dictionary {
     showContactHint: string;
     showLinksLabel: string;
     showLinksHint: string;
+    showCvLabel: string;
+    showCvHint: string;
     saveButton: string;
     savingButton: string;
     saveSuccess: string;
@@ -316,6 +362,20 @@ export interface Dictionary {
     nextPage: string;
     contactLabel: string;
     linksLabel: string;
+    viewProfileLink: string;
+  };
+  memberProfile: {
+    eyebrow: string;
+    backToDirectory: string;
+    employmentLabel: string;
+    skillsTitle: string;
+    interestsTitle: string;
+    badgesTitle: string;
+    noBadges: string;
+    cvTitle: string;
+    downloadCvButton: string;
+    contactTitle: string;
+    linksTitle: string;
   };
   onboarding: {
     eyebrow: string;
@@ -362,6 +422,12 @@ export interface Dictionary {
     organizerRoleLabel: string;
     grantSuccess: string;
     revokeSuccess: string;
+    createSectionTitle: string;
+    communityNameLabel: string;
+    communitySlugLabel: string;
+    communityDescriptionLabel: string;
+    createButton: string;
+    createSuccess: string;
   };
   adminAnnouncement: {
     eyebrow: string;
@@ -382,5 +448,29 @@ export interface Dictionary {
     saveButton: string;
     savingButton: string;
     saveSuccess: string;
+  };
+  network: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToDashboard: string;
+    composeTitle: string;
+    categoryLabel: string;
+    titleLabel: string;
+    contentLabel: string;
+    publishButton: string;
+    publishingButton: string;
+    allCategoriesLabel: string;
+    categoryAdvice: string;
+    categoryCareer: string;
+    categoryProject: string;
+    categoryExperience: string;
+    emptyState: string;
+    likeButton: string;
+    likedButton: string;
+    deleteButton: string;
+    commentPlaceholder: string;
+    commentButton: string;
+    viewAuthorProfile: string;
   };
 }

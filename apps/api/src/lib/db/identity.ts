@@ -2,7 +2,10 @@ import {
   KVKK_POLICY_VERSION,
   type AdminCommunitiesResponse,
   type AdminVerificationItem,
+  type CommunityCreateInput,
   type CommunityRole,
+  type CommunitySummary,
+  type EmploymentStatus,
   type MeResponse,
   type OnboardingInput,
   type UserRole,
@@ -28,17 +31,23 @@ interface ProfileRow {
   graduation_year: number | null;
   headline: string | null;
   company: string | null;
+  job_title?: string | null;
+  employment_status?: EmploymentStatus | null;
   city: string | null;
   bio: string | null;
   skills_json: string | null;
+  interests_json?: string | null;
   contact_email: string | null;
+  phone?: string | null;
   linkedin_url: string | null;
   github_url: string | null;
   website_url: string | null;
   avatar_key: string | null;
+  cv_key?: string | null;
   directory_visible: number;
   show_contact_info: number;
   show_professional_links: number;
+  show_cv?: number;
 }
 
 export function parseSkillsJson(raw: string | null): string[] {
@@ -105,9 +114,9 @@ export async function findMeBySupabaseId(
     db
       .prepare(
         `SELECT full_name, user_type, department, entry_year, graduation_year,
-                headline, company, city, bio, skills_json,
-                contact_email, linkedin_url, github_url, website_url, avatar_key,
-                directory_visible, show_contact_info, show_professional_links
+                headline, company, job_title, employment_status, city, bio, skills_json, interests_json,
+                contact_email, phone, linkedin_url, github_url, website_url, avatar_key, cv_key,
+                directory_visible, show_contact_info, show_professional_links, show_cv
          FROM profiles
          WHERE user_id = ?1
          LIMIT 1`,
@@ -151,17 +160,23 @@ export async function findMeBySupabaseId(
           graduationYear: profileRow.graduation_year,
           headline: profileRow.headline,
           company: profileRow.company,
+          jobTitle: profileRow.job_title ?? null,
+          employmentStatus: profileRow.employment_status ?? null,
           city: profileRow.city,
           bio: profileRow.bio,
           skills: parseSkillsJson(profileRow.skills_json),
+          interests: parseSkillsJson(profileRow.interests_json ?? null),
           contactEmail: profileRow.contact_email,
+          phone: profileRow.phone ?? null,
           linkedinUrl: profileRow.linkedin_url,
           githubUrl: profileRow.github_url,
           websiteUrl: profileRow.website_url,
           avatarKey: profileRow.avatar_key,
+          cvKey: profileRow.cv_key ?? null,
           directoryVisible: profileRow.directory_visible === 1,
           showContactInfo: profileRow.show_contact_info === 1,
           showProfessionalLinks: profileRow.show_professional_links === 1,
+          showCv: profileRow.show_cv === 1,
         }
       : null,
   };
@@ -479,4 +494,49 @@ export async function revokeCommunityPermission(
         now,
       ),
   ]);
+}
+
+export async function createCommunityRecord(
+  db: D1Database,
+  actorUserId: string,
+  input: CommunityCreateInput,
+): Promise<{ ok: true; community: CommunitySummary } | { ok: false; code: "SLUG_EXISTS" }> {
+  const existing = await db
+    .prepare(`SELECT id FROM communities WHERE slug = ?1 LIMIT 1`)
+    .bind(input.slug)
+    .first<{ id: string }>();
+
+  if (existing) {
+    return { ok: false, code: "SLUG_EXISTS" };
+  }
+
+  const id = `comm_${crypto.randomUUID().slice(0, 8)}`;
+  const now = new Date().toISOString();
+  const auditId = crypto.randomUUID();
+
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO communities (id, slug, name, description, is_founding, created_at)
+         VALUES (?1, ?2, ?3, ?4, 0, ?5)`,
+      )
+      .bind(id, input.slug, input.name, input.description ?? null, now),
+    db
+      .prepare(
+        `INSERT INTO audit_logs (id, actor_user_id, action, target_type, target_id, metadata_json, created_at)
+         VALUES (?1, ?2, 'community.create', 'community', ?3, ?4, ?5)`,
+      )
+      .bind(
+        auditId,
+        actorUserId,
+        id,
+        JSON.stringify({ slug: input.slug, name: input.name }),
+        now,
+      ),
+  ]);
+
+  return {
+    ok: true,
+    community: { id, slug: input.slug, name: input.name },
+  };
 }

@@ -9,6 +9,7 @@ import { createDirectoryRoutes } from "./modules/directory/routes";
 import { createEventRoutes } from "./modules/events/routes";
 import { createIdentityRoutes } from "./modules/identity/routes";
 import { createMediaRoutes } from "./modules/media/routes";
+import { createNetworkRoutes } from "./modules/network/routes";
 import { createProfileRoutes } from "./modules/profiles/routes";
 import { createPublicRoutes } from "./modules/public/routes";
 import { createTicketRoutes } from "./modules/tickets/routes";
@@ -47,6 +48,7 @@ export function createApp(options: AppOptions = {}) {
   v1.route("/", createIdentityRoutes(options.auth));
   v1.route("/profile", createProfileRoutes(options.auth));
   v1.route("/directory", createDirectoryRoutes(options.auth));
+  v1.route("/network", createNetworkRoutes(options.auth));
   v1.route("/events", createEventRoutes(options.auth));
   v1.route("/tickets", createTicketRoutes(options.auth));
   v1.route("/media", createMediaRoutes(options.auth));

@@ -6,9 +6,11 @@ import type {
   EventItem,
   EventStatus,
   MeResponse,
+  SelfCheckInResponse,
   TicketItem,
   TicketStatus,
   UserType,
+  VenueQrResponse,
 } from "@gibtu/shared";
 import { deriveQrToken, generateQrSalt, hashQrToken } from "../crypto/qr";
 
@@ -25,6 +27,8 @@ interface EventRow {
   capacity: number;
   registered_count: number;
   status: EventStatus;
+  badge_title?: string | null;
+  badge_description?: string | null;
   my_reg_status: "confirmed" | "cancelled" | null;
   my_ticket_status: TicketStatus | null;
 }
@@ -82,6 +86,10 @@ function buildEventSlug(title: string): string {
   return `${base || "etkinlik"}-${suffix}`;
 }
 
+function generateVenueCheckInCode(): string {
+  return `GIBTU-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
+
 export async function listEventsForMember(
   db: D1Database,
   userId: string,
@@ -90,6 +98,7 @@ export async function listEventsForMember(
     .prepare(
       `SELECT e.id, e.slug, e.title, e.description, e.community_id, c.name AS community_name,
               e.location, e.starts_at, e.ends_at, e.capacity, e.registered_count, e.status,
+              e.badge_title, e.badge_description,
               r.status AS my_reg_status, t.status AS my_ticket_status
        FROM events e
        LEFT JOIN communities c ON c.id = e.community_id
@@ -115,6 +124,8 @@ export async function listEventsForMember(
     capacity: row.capacity,
     registeredCount: row.registered_count,
     status: row.status,
+    badgeTitle: row.badge_title ?? null,
+    badgeDescription: row.badge_description ?? null,
     myRegistrationStatus: row.my_reg_status,
     myTicketStatus: row.my_ticket_status,
   }));
@@ -146,14 +157,17 @@ export async function createEventRecord(
 ): Promise<string> {
   const eventId = crypto.randomUUID();
   const slug = buildEventSlug(input.title);
+  const checkinCode = generateVenueCheckInCode();
   const now = new Date().toISOString();
 
   await db
     .prepare(
       `INSERT INTO events (
         id, slug, title, description, community_id, location,
-        starts_at, ends_at, capacity, registered_count, status, created_by, created_at, updated_at
-      ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, ?10, ?11, ?12, ?12)`,
+        starts_at, ends_at, capacity, registered_count, status,
+        checkin_code, badge_title, badge_description,
+        created_by, created_at, updated_at
+      ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, ?10, ?11, ?12, ?13, ?14, ?15, ?15)`,
     )
     .bind(
       eventId,
@@ -166,6 +180,9 @@ export async function createEventRecord(
       input.endsAt,
       input.capacity,
       input.status,
+      checkinCode,
+      input.badgeTitle ?? null,
+      input.badgeDescription ?? null,
       actorUserId,
       now,
     )
@@ -543,4 +560,252 @@ export async function updateEventStatus(
     .run();
 
   return (res.meta?.changes ?? 0) > 0;
+}
+
+export async function getOrCreateVenueCheckInCode(
+  db: D1Database,
+  eventId: string,
+): Promise<VenueQrResponse | null> {
+  const event = await db
+    .prepare(
+      `SELECT id, title, checkin_code, badge_title FROM events WHERE id = ?1 LIMIT 1`,
+    )
+    .bind(eventId)
+    .first<{
+      id: string;
+      title: string;
+      checkin_code: string | null;
+      badge_title: string | null;
+    }>();
+
+  if (!event) {
+    return null;
+  }
+
+  let checkinCode = event.checkin_code;
+  if (!checkinCode) {
+    checkinCode = generateVenueCheckInCode();
+    await db
+      .prepare(`UPDATE events SET checkin_code = ?1, updated_at = ?2 WHERE id = ?3`)
+      .bind(checkinCode, new Date().toISOString(), event.id)
+      .run();
+  }
+
+  return {
+    eventId: event.id,
+    eventTitle: event.title,
+    checkinCode,
+    badgeTitle: event.badge_title ?? null,
+  };
+}
+
+async function awardEventBadgeIfConfigured(
+  db: D1Database,
+  params: {
+    userId: string;
+    eventId: string;
+    badgeTitle: string | null;
+    badgeDescription: string | null;
+    now: string;
+  },
+): Promise<{ badgeTitle: string; badgeDescription: string | null } | null> {
+  if (!params.badgeTitle) {
+    return null;
+  }
+  try {
+    await db
+      .prepare(
+        `INSERT INTO user_badges (id, user_id, event_id, badge_title, badge_description, awarded_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT(user_id, event_id) DO NOTHING`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        params.userId,
+        params.eventId,
+        params.badgeTitle,
+        params.badgeDescription,
+        params.now,
+      )
+      .run();
+  } catch {
+    return null;
+  }
+  return {
+    badgeTitle: params.badgeTitle,
+    badgeDescription: params.badgeDescription,
+  };
+}
+
+export type SelfCheckInAttemptResult =
+  | { ok: true; data: SelfCheckInResponse }
+  | { ok: false; code: "INVALID_CODE" | "EVENT_FULL" };
+
+export async function selfCheckInByVenueCode(
+  db: D1Database,
+  pepper: string,
+  params: { userId: string; code: string; eventId?: string },
+): Promise<SelfCheckInAttemptResult> {
+  const normalizedCode = params.code.trim().toUpperCase();
+  const event = await db
+    .prepare(
+      `SELECT id, title, status, capacity, registered_count, badge_title, badge_description
+       FROM events
+       WHERE checkin_code = ?1 AND status = 'published'
+       LIMIT 1`,
+    )
+    .bind(normalizedCode)
+    .first<{
+      id: string;
+      title: string;
+      status: EventStatus;
+      capacity: number;
+      registered_count: number;
+      badge_title: string | null;
+      badge_description: string | null;
+    }>();
+
+  if (!event || (params.eventId && event.id !== params.eventId)) {
+    return { ok: false, code: "INVALID_CODE" };
+  }
+
+  const now = new Date().toISOString();
+  const existingReg = await db
+    .prepare(
+      `SELECT id, status FROM registrations WHERE event_id = ?1 AND user_id = ?2 LIMIT 1`,
+    )
+    .bind(event.id, params.userId)
+    .first<{ id: string; status: "confirmed" | "cancelled" }>();
+
+  if (existingReg?.status === "confirmed") {
+    const existingTicket = await db
+      .prepare(
+        `SELECT id, status, checked_in_at FROM tickets WHERE registration_id = ?1 LIMIT 1`,
+      )
+      .bind(existingReg.id)
+      .first<{ id: string; status: TicketStatus; checked_in_at: string | null }>();
+
+    if (existingTicket?.status === "checked_in") {
+      const awardedBadge = await awardEventBadgeIfConfigured(db, {
+        userId: params.userId,
+        eventId: event.id,
+        badgeTitle: event.badge_title ?? null,
+        badgeDescription: event.badge_description ?? null,
+        now,
+      });
+      return {
+        ok: true,
+        data: {
+          result: "already_checked_in",
+          eventId: event.id,
+          eventTitle: event.title,
+          checkedInAt: existingTicket.checked_in_at ?? now,
+          awardedBadge,
+        },
+      };
+    }
+
+    if (existingTicket) {
+      await db
+        .prepare(
+          `UPDATE tickets SET status = 'checked_in', checked_in_at = ?1, checked_in_by = ?2 WHERE id = ?3`,
+        )
+        .bind(now, params.userId, existingTicket.id)
+        .run();
+    }
+
+    const awardedBadge = await awardEventBadgeIfConfigured(db, {
+      userId: params.userId,
+      eventId: event.id,
+      badgeTitle: event.badge_title ?? null,
+      badgeDescription: event.badge_description ?? null,
+      now,
+    });
+
+    return {
+      ok: true,
+      data: {
+        result: "checked_in",
+        eventId: event.id,
+        eventTitle: event.title,
+        checkedInAt: now,
+        awardedBadge,
+      },
+    };
+  }
+
+  const capacityUpdate = await db
+    .prepare(
+      `UPDATE events
+       SET registered_count = registered_count + 1, updated_at = ?1
+       WHERE id = ?2 AND status = 'published' AND registered_count < capacity`,
+    )
+    .bind(now, event.id)
+    .run();
+
+  if ((capacityUpdate.meta?.changes ?? 0) === 0) {
+    return { ok: false, code: "EVENT_FULL" };
+  }
+
+  const registrationId = existingReg?.id ?? crypto.randomUUID();
+  const ticketId = crypto.randomUUID();
+  const qrSalt = generateQrSalt();
+  const qrToken = await deriveQrToken(pepper, {
+    ticketId,
+    eventId: event.id,
+    userId: params.userId,
+    qrSalt,
+  });
+  const qrTokenHash = await hashQrToken(qrToken);
+
+  if (existingReg) {
+    await db.batch([
+      db
+        .prepare(`UPDATE registrations SET status = 'confirmed', cancelled_at = NULL WHERE id = ?1`)
+        .bind(registrationId),
+      db.prepare(`DELETE FROM tickets WHERE registration_id = ?1`).bind(registrationId),
+      db
+        .prepare(
+          `INSERT INTO tickets (
+            id, registration_id, event_id, user_id, qr_salt, qr_token_hash, status, checked_in_at, checked_in_by, created_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'checked_in', ?7, ?8, ?7)`,
+        )
+        .bind(ticketId, registrationId, event.id, params.userId, qrSalt, qrTokenHash, now, params.userId),
+    ]);
+  } else {
+    await db.batch([
+      db
+        .prepare(
+          `INSERT INTO registrations (id, event_id, user_id, status, created_at)
+           VALUES (?1, ?2, ?3, 'confirmed', ?4)`,
+        )
+        .bind(registrationId, event.id, params.userId, now),
+      db
+        .prepare(
+          `INSERT INTO tickets (
+            id, registration_id, event_id, user_id, qr_salt, qr_token_hash, status, checked_in_at, checked_in_by, created_at
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'checked_in', ?7, ?8, ?7)`,
+        )
+        .bind(ticketId, registrationId, event.id, params.userId, qrSalt, qrTokenHash, now, params.userId),
+    ]);
+  }
+
+  const awardedBadge = await awardEventBadgeIfConfigured(db, {
+    userId: params.userId,
+    eventId: event.id,
+    badgeTitle: event.badge_title ?? null,
+    badgeDescription: event.badge_description ?? null,
+    now,
+  });
+
+  return {
+    ok: true,
+    data: {
+      result: "checked_in",
+      eventId: event.id,
+      eventTitle: event.title,
+      checkedInAt: now,
+      awardedBadge,
+    },
+  };
 }
