@@ -120,7 +120,13 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
                       <h2 className="font-heading text-lg font-semibold text-navy">
                         {member.fullName}
                       </h2>
-                      <span className="border border-border px-2 py-0.5 text-[11px] font-medium text-brass">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          member.userType === "alumni"
+                            ? "bg-brass/15 text-brass"
+                            : "bg-sage/15 text-sage"
+                        }`}
+                      >
                         {member.userType === "alumni"
                           ? dict.dashboard.userTypeAlumni
                           : dict.dashboard.userTypeStudent}
@@ -144,7 +150,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
                 <div className="mt-3">
                   <Link
                     href={`/members/${member.userId}`}
-                    className="inline-block border border-navy bg-paper px-3 py-1 text-xs font-medium text-navy hover:bg-navy hover:text-surface"
+                    className="inline-block rounded-lg border border-navy bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
                   >
                     {dict.directory.viewProfileLink}
                   </Link>
@@ -159,7 +165,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
                     {member.skills.map((skill) => (
                       <li
                         key={skill}
-                        className="border border-border bg-paper px-2.5 py-0.5 text-xs text-ink"
+                        className="rounded-full border border-border bg-paper px-2.5 py-0.5 text-xs text-ink"
                       >
                         {skill}
                       </li>

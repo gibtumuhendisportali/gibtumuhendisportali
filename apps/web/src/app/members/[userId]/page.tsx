@@ -118,79 +118,131 @@ export default async function MemberProfilePage(props: {
       activeNav={meData.user.id === userId ? "profile" : "directory"}
     >
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <Link
             href="/directory"
-            className="border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-navy hover:border-navy"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-navy shadow-sm transition-colors hover:border-navy"
           >
             ← {dict.memberProfile.backToDirectory}
           </Link>
           {meData.user.id === userId && (
             <Link
               href="/profile"
-              className="border border-navy bg-navy px-3.5 py-1.5 text-xs font-medium text-surface"
+              className="inline-flex items-center rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-navy/90"
             >
               {dict.dashboard.editProfileLink}
             </Link>
           )}
         </div>
-        <section className="border border-border bg-surface p-6 sm:p-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={member.fullName}
-                width={88}
-                height={88}
-                unoptimized
-                className="h-20 w-20 shrink-0 border border-border object-cover"
-              />
-            ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center border border-border bg-paper font-heading text-2xl font-semibold text-navy">
-                {member.fullName.charAt(0).toUpperCase()}
-              </div>
-            )}
 
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium uppercase tracking-widest text-brass">
-                {dict.memberProfile.eyebrow} ·{" "}
+        <section className="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+          <div className="relative h-28 bg-gradient-to-r from-navy via-navy to-[#243b61] px-6 py-4">
+            <div className="flex items-center justify-end gap-2">
+              <span className="rounded-full border border-surface/25 bg-surface/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-surface backdrop-blur-sm">
                 {member.userType === "alumni"
                   ? dict.dashboard.userTypeAlumni
                   : dict.dashboard.userTypeStudent}
-              </p>
-              <h1 className="mt-1 font-heading text-3xl font-semibold text-navy">
-                {member.fullName}
-              </h1>
-              <p className="mt-1 text-sm text-muted">
-                {member.department} · {member.entryYear}
-                {member.graduationYear ? ` – ${member.graduationYear}` : ""}
-              </p>
-              {(member.jobTitle || member.company || member.city) && (
-                <p className="mt-2 text-sm font-medium text-ink">
-                  {[member.jobTitle, member.company, member.city].filter(Boolean).join(" · ")}
-                </p>
-              )}
-              {member.headline && (
-                <p className="mt-1 text-sm text-muted">{member.headline}</p>
+              </span>
+              {employmentLabel && (
+                <span className="rounded-full border border-brass/60 bg-brass/20 px-3 py-1 text-[11px] font-semibold text-surface backdrop-blur-sm">
+                  {employmentLabel}
+                </span>
               )}
             </div>
           </div>
 
-          {employmentLabel && (
-            <div className="mt-5 inline-block border border-brass bg-paper px-3 py-1 text-xs font-medium text-navy">
-              {dict.memberProfile.employmentLabel}: {employmentLabel}
-            </div>
-          )}
+          <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="-mt-12 flex items-end gap-4">
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt={member.fullName}
+                    width={96}
+                    height={96}
+                    unoptimized
+                    className="h-24 w-24 shrink-0 rounded-full border-4 border-surface bg-paper object-cover shadow-md"
+                  />
+                ) : (
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-surface bg-paper font-heading text-3xl font-semibold text-navy shadow-md">
+                    {member.fullName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+              </div>
 
-          {member.bio && (
-            <p className="mt-5 border-t border-border pt-5 text-sm leading-relaxed text-ink">
-              {member.bio}
-            </p>
-          )}
+              <div className="flex flex-wrap items-center gap-2">
+                {member.contactEmail && (
+                  <a
+                    href={`mailto:${member.contactEmail}`}
+                    className="rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                  >
+                    E-posta
+                  </a>
+                )}
+                {member.linkedinUrl && (
+                  <a
+                    href={member.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                  >
+                    LinkedIn
+                  </a>
+                )}
+                {cvUrl && (
+                  <a
+                    href={cvUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-navy px-3.5 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
+                  >
+                    {dict.memberProfile.downloadCvButton}
+                  </a>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <h1 className="font-heading text-2xl font-semibold text-navy sm:text-3xl">
+                {member.fullName}
+              </h1>
+              {member.headline && (
+                <p className="mt-1 text-sm font-medium text-ink">{member.headline}</p>
+              )}
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                <span className="font-medium text-navy">{member.department}</span>
+                <span>·</span>
+                <span>
+                  {member.entryYear}
+                  {member.graduationYear ? ` – ${member.graduationYear}` : ""}
+                </span>
+                {(member.jobTitle || member.company) && (
+                  <>
+                    <span>·</span>
+                    <span className="text-ink">
+                      {[member.jobTitle, member.company].filter(Boolean).join(" @ ")}
+                    </span>
+                  </>
+                )}
+                {member.city && (
+                  <>
+                    <span>·</span>
+                    <span>{member.city}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {member.bio && (
+              <p className="mt-5 border-t border-border pt-5 text-sm leading-relaxed text-ink">
+                {member.bio}
+              </p>
+            )}
+          </div>
         </section>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <section className="border border-border bg-surface p-6">
+          <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
             <h2 className="font-heading text-lg font-semibold text-navy">
               {dict.memberProfile.skillsTitle}
             </h2>
@@ -201,7 +253,7 @@ export default async function MemberProfilePage(props: {
                 {member.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="border border-border bg-paper px-2.5 py-1 text-xs font-medium text-navy"
+                    className="rounded-full border border-border bg-paper px-3 py-1 text-xs font-medium text-navy"
                   >
                     {skill}
                   </span>
@@ -210,7 +262,7 @@ export default async function MemberProfilePage(props: {
             )}
           </section>
 
-          <section className="border border-border bg-surface p-6">
+          <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
             <h2 className="font-heading text-lg font-semibold text-navy">
               {dict.memberProfile.interestsTitle}
             </h2>
@@ -221,7 +273,7 @@ export default async function MemberProfilePage(props: {
                 {member.interests.map((interest) => (
                   <span
                     key={interest}
-                    className="border border-brass/50 bg-paper px-2.5 py-1 text-xs font-medium text-navy"
+                    className="rounded-full border border-brass/40 bg-brass/10 px-3 py-1 text-xs font-medium text-navy"
                   >
                     {interest}
                   </span>
@@ -231,25 +283,38 @@ export default async function MemberProfilePage(props: {
           </section>
         </div>
 
-        <section className="border border-border bg-surface p-6">
-          <h2 className="font-heading text-lg font-semibold text-navy">
-            {dict.memberProfile.badgesTitle}
-          </h2>
+        <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-lg font-semibold text-navy">
+              {dict.memberProfile.badgesTitle}
+            </h2>
+            <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-navy">
+              {member.badges.length}
+            </span>
+          </div>
           {member.badges.length === 0 ? (
             <p className="mt-3 text-sm text-muted">{dict.memberProfile.noBadges}</p>
           ) : (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {member.badges.map((badge) => (
-                <div key={badge.id} className="border border-brass bg-paper p-4">
-                  <p className="font-heading text-base font-semibold text-navy">
-                    {badge.badgeTitle}
-                  </p>
-                  {badge.badgeDescription && (
-                    <p className="mt-1 text-xs text-muted">{badge.badgeDescription}</p>
-                  )}
-                  <p className="mt-2 text-[11px] text-brass">
-                    {new Date(badge.awardedAt).toLocaleDateString("tr-TR")}
-                  </p>
+                <div
+                  key={badge.id}
+                  className="flex items-start gap-3 rounded-xl border border-brass/40 bg-paper p-4"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass/15 text-base">
+                    🏅
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-heading text-base font-semibold text-navy">
+                      {badge.badgeTitle}
+                    </p>
+                    {badge.badgeDescription && (
+                      <p className="mt-1 text-xs text-muted">{badge.badgeDescription}</p>
+                    )}
+                    <p className="mt-2 text-[11px] font-medium text-brass">
+                      {new Date(badge.awardedAt).toLocaleDateString("tr-TR")}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -259,14 +324,14 @@ export default async function MemberProfilePage(props: {
         {(cvUrl || member.contactEmail || member.phone || member.linkedinUrl || member.githubUrl || member.websiteUrl) && (
           <section className="grid gap-6 md:grid-cols-2">
             {(member.contactEmail || member.phone || cvUrl) && (
-              <div className="border border-border bg-surface p-6 space-y-3">
+              <div className="space-y-3 rounded-xl border border-border bg-surface p-6 shadow-sm">
                 <h2 className="font-heading text-lg font-semibold text-navy">
                   {dict.memberProfile.contactTitle}
                 </h2>
                 {member.contactEmail && (
                   <p className="text-sm text-ink">
                     <span className="text-muted">E-posta: </span>
-                    <a href={`mailto:${member.contactEmail}`} className="text-navy underline">
+                    <a href={`mailto:${member.contactEmail}`} className="font-medium text-navy underline underline-offset-2">
                       {member.contactEmail}
                     </a>
                   </p>
@@ -274,7 +339,7 @@ export default async function MemberProfilePage(props: {
                 {member.phone && (
                   <p className="text-sm text-ink">
                     <span className="text-muted">Telefon: </span>
-                    <span className="text-navy">{member.phone}</span>
+                    <span className="font-medium text-navy">{member.phone}</span>
                   </p>
                 )}
                 {cvUrl && (
@@ -283,7 +348,7 @@ export default async function MemberProfilePage(props: {
                       href={cvUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block border border-navy bg-navy px-4 py-2 text-xs font-medium text-surface hover:bg-navy/90"
+                      className="inline-block rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
                     >
                       {dict.memberProfile.downloadCvButton}
                     </a>
@@ -293,17 +358,17 @@ export default async function MemberProfilePage(props: {
             )}
 
             {(member.linkedinUrl || member.githubUrl || member.websiteUrl) && (
-              <div className="border border-border bg-surface p-6 space-y-3">
+              <div className="space-y-3 rounded-xl border border-border bg-surface p-6 shadow-sm">
                 <h2 className="font-heading text-lg font-semibold text-navy">
                   {dict.memberProfile.linksTitle}
                 </h2>
-                <div className="flex flex-wrap gap-3 text-sm">
+                <div className="flex flex-wrap gap-2.5 text-sm">
                   {member.linkedinUrl && (
                     <a
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="border border-border bg-paper px-3 py-1.5 text-navy hover:border-navy"
+                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       LinkedIn
                     </a>
@@ -313,7 +378,7 @@ export default async function MemberProfilePage(props: {
                       href={member.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="border border-border bg-paper px-3 py-1.5 text-navy hover:border-navy"
+                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       GitHub
                     </a>
@@ -323,7 +388,7 @@ export default async function MemberProfilePage(props: {
                       href={member.websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="border border-border bg-paper px-3 py-1.5 text-navy hover:border-navy"
+                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       Web Sitesi
                     </a>
