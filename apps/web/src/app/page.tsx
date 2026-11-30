@@ -98,16 +98,30 @@ export default async function HomePage() {
             isPlatformAdmin || meData.user.communityPermissions.length > 0;
           const upcomingEvents = eventsData.items.slice(0, 4);
 
+          const p = meData.profile;
+          const profileChecks = [
+            Boolean(p?.headline || p?.jobTitle),
+            Boolean(p?.bio),
+            (p?.skills.length ?? 0) > 0,
+            (p?.interests.length ?? 0) > 0,
+            Boolean(p?.cvKey),
+            Boolean(p?.linkedinUrl || p?.githubUrl || p?.contactEmail),
+          ];
+          const completedSteps = profileChecks.filter(Boolean).length;
+          const profileCompletionPct = Math.round(
+            (completedSteps / profileChecks.length) * 100,
+          );
+
           return (
             <PortalShell me={meData.user} profile={meData.profile} activeNav="feed">
               {announcement.isVisible && (
-                <section className="mb-8 border border-navy bg-navy p-5 text-paper sm:p-6">
+                <section className="mb-8 rounded-xl border border-navy bg-navy p-5 text-paper shadow-sm sm:p-6">
                   <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brass">
+                      <span className="inline-block rounded-full border border-brass/50 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brass">
                         {announcement.eyebrow} · {announcement.dayNumber} {announcement.monthLabel}
                       </span>
-                      <h2 className="mt-1 font-heading text-xl font-semibold text-paper sm:text-2xl">
+                      <h2 className="mt-2 font-heading text-xl font-semibold text-paper sm:text-2xl">
                         {announcement.title}
                       </h2>
                       <p className="mt-1.5 max-w-3xl text-sm text-paper/80">
@@ -116,9 +130,9 @@ export default async function HomePage() {
                     </div>
                     <Link
                       href="/events"
-                      className="shrink-0 border border-brass bg-brass px-4 py-2 text-center text-xs font-medium text-navy hover:opacity-90"
+                      className="shrink-0 rounded-lg border border-brass bg-brass px-4 py-2.5 text-center text-xs font-semibold text-navy hover:opacity-90"
                     >
-                      {dict.dashboard.eventsLink}
+                      {dict.dashboard.eventsLink} →
                     </Link>
                   </div>
                 </section>
@@ -151,50 +165,79 @@ export default async function HomePage() {
                 </div>
 
                 <aside className="space-y-6 lg:col-span-4">
-                  <section className="border border-border bg-surface p-5 space-y-3">
-                    <p className="text-xs font-medium uppercase tracking-widest text-brass">
-                      {meData.profile?.userType === "alumni"
-                        ? dict.dashboard.userTypeAlumni
-                        : dict.dashboard.userTypeStudent}
-                    </p>
-                    <h2 className="font-heading text-xl font-semibold text-navy">
-                      {meData.profile?.fullName ?? meData.user.email}
-                    </h2>
-                    {meData.profile && (
+                  {/* Profile & Completeness Card */}
+                  <section className="rounded-xl border border-border bg-surface p-5 shadow-sm space-y-4">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy font-heading text-lg font-semibold text-paper">
+                        {(p?.fullName ?? meData.user.email).charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-widest text-brass">
+                          {p?.userType === "alumni"
+                            ? dict.dashboard.userTypeAlumni
+                            : dict.dashboard.userTypeStudent}
+                        </p>
+                        <h2 className="truncate font-heading text-lg font-semibold text-navy">
+                          {p?.fullName ?? meData.user.email}
+                        </h2>
+                      </div>
+                    </div>
+
+                    {p && (
                       <p className="text-xs text-muted">
-                        {meData.profile.department} · {meData.profile.entryYear}
-                        {meData.profile.graduationYear ? ` – ${meData.profile.graduationYear}` : ""}
+                        {p.department} · {p.entryYear}
+                        {p.graduationYear ? ` – ${p.graduationYear}` : ""}
                       </p>
                     )}
-                    <div className="flex flex-wrap gap-2 pt-2">
+
+                    <div className="rounded-lg bg-paper p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-navy">Profil Doluluğu</span>
+                        <span className="font-semibold text-brass">{profileCompletionPct}%</span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+                        <div
+                          className="h-full bg-navy transition-all"
+                          style={{ width: `${profileCompletionPct}%` }}
+                        />
+                      </div>
+                      {profileCompletionPct < 100 && (
+                        <p className="text-[11px] text-muted">
+                          Beceri, ilgi alanı veya CV ekleyerek ağda daha kolay bulunun.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/members/${meData.user.id}`}
-                        className="border border-navy bg-navy px-3 py-1.5 text-xs font-medium text-surface"
+                        className="rounded-lg bg-navy px-3 py-1.5 text-xs font-medium text-surface"
                       >
                         Profilim & Rozetlerim
                       </Link>
                       <Link
                         href="/profile"
-                        className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
                       >
                         {dict.dashboard.editProfileLink}
                       </Link>
                       <Link
                         href="/tickets"
-                        className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
                       >
                         {dict.dashboard.ticketsLink}
                       </Link>
                     </div>
                   </section>
 
-                  <section className="border border-border bg-surface p-5 space-y-3">
+                  {/* Network Discovery Card */}
+                  <section className="rounded-xl border border-border bg-surface p-5 shadow-sm space-y-3">
                     <div className="flex items-center justify-between">
                       <h2 className="font-heading text-lg font-semibold text-navy">
                         Mezun & Öğrenci Ağı
                       </h2>
                       <Link href="/directory" className="text-xs font-medium text-brass hover:underline">
-                        Tümü →
+                        Tümü ({directoryData.total}) →
                       </Link>
                     </div>
                     {directoryData.items.length === 0 ? (
@@ -207,29 +250,59 @@ export default async function HomePage() {
                           <Link
                             key={m.userId}
                             href={`/members/${m.userId}`}
-                            className="block border-t border-border pt-3 hover:opacity-80"
+                            className="flex items-center gap-3 rounded-lg border border-transparent p-2 transition-colors hover:border-border hover:bg-paper"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="font-heading text-sm font-semibold text-navy">
-                                {m.fullName}
-                              </p>
-                              <span className="text-[10px] font-medium uppercase text-brass">
-                                {m.userType === "alumni"
-                                  ? dict.dashboard.userTypeAlumni
-                                  : dict.dashboard.userTypeStudent}
-                              </span>
+                            <div
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                                m.userType === "alumni"
+                                  ? "bg-navy text-paper"
+                                  : "border border-brass bg-paper text-navy"
+                              }`}
+                            >
+                              {m.fullName.charAt(0).toUpperCase()}
                             </div>
-                            <p className="text-xs text-muted">
-                              {m.jobTitle || m.headline || m.department}
-                            </p>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="truncate font-heading text-sm font-semibold text-navy">
+                                  {m.fullName}
+                                </p>
+                                <span className="shrink-0 rounded-full bg-brass/15 px-2 py-0.5 text-[10px] font-semibold text-navy">
+                                  {m.userType === "alumni"
+                                    ? dict.dashboard.userTypeAlumni
+                                    : dict.dashboard.userTypeStudent}
+                                </span>
+                              </div>
+                              <p className="truncate text-xs text-muted">
+                                {m.jobTitle || m.headline || m.department}
+                              </p>
+                            </div>
                           </Link>
                         ))}
                       </div>
                     )}
                   </section>
 
+                  {/* Founding Communities & Badges Info */}
+                  <section className="rounded-xl border border-border bg-surface p-5 shadow-sm space-y-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-brass">
+                      Kurucu Topluluklar
+                    </p>
+                    <h2 className="font-heading text-base font-semibold text-navy">
+                      YAZEK &amp; REP
+                    </h2>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Etkinliklerde salondaki QR kodu okutarak katılımınızı tescilleyin ve profilinizde sergilenecek etkinlik rozetleri kazanın.
+                    </p>
+                    <Link
+                      href="/events/self-check-in"
+                      className="inline-block rounded-lg border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10"
+                    >
+                      QR ile Katılım Tescille →
+                    </Link>
+                  </section>
+
                   {isOrganizer && (
-                    <section className="border border-brass bg-surface p-5 space-y-3">
+                    <section className="rounded-xl border border-brass bg-surface p-5 shadow-sm space-y-3">
                       <h2 className="font-heading text-lg font-semibold text-navy">
                         Yönetim Araçları
                       </h2>
