@@ -13,10 +13,6 @@ export const metadata: Metadata = {
   },
   description: dict.meta.siteDescription,
   applicationName: dict.common.brandName,
-  icons: {
-    icon: "/brand/gibtu-logo.png",
-    apple: "/brand/gibtu-logo.png",
-  },
   openGraph: {
     type: "website",
     locale: "tr_TR",
