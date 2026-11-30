@@ -6,6 +6,7 @@ import {
   type MeResponse,
 } from "@gibtu/shared";
 import { EventsClient } from "../../components/events/EventsClient";
+import { PortalShell } from "../../components/portal/PortalShell";
 import { ApiClientError, apiRequest } from "../../lib/api/client";
 import { createServerSupabaseClient } from "../../lib/supabase/server";
 
@@ -71,54 +72,42 @@ export default async function EventsPage() {
   }));
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
-            {dict.common.brandName}
+    <PortalShell me={meData.user} profile={meData.profile} activeNav="events">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-widest text-brass">
+            {dict.events.eyebrow}
+          </p>
+          <h1 className="mt-2 font-heading text-3xl font-semibold text-navy">
+            {dict.events.title}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted">{dict.events.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/events/self-check-in"
+            className="border border-brass bg-surface px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+          >
+            {dict.events.selfCheckInLink}
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/events/self-check-in"
-              className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
-            >
-              {dict.events.selfCheckInLink}
-            </Link>
-            <Link
-              href="/tickets"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.dashboard.ticketsLink}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.events.backToDashboard}
-            </Link>
-          </div>
+          <Link
+            href="/tickets"
+            className="border border-border bg-surface px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
+          >
+            {dict.dashboard.ticketsLink}
+          </Link>
         </div>
-      </header>
+      </div>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <p className="text-xs font-medium uppercase tracking-widest text-brass">
-          {dict.events.eyebrow}
-        </p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold text-navy">
-          {dict.events.title}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">{dict.events.subtitle}</p>
-
-        <div className="mt-8">
-          <EventsClient
-            initialEvents={eventsData.items}
-            dict={dict.events}
-            canCreatePlatformWide={canCreatePlatformWide}
-            manageableCommunities={manageableCommunities}
-            isVerifiedMember={isVerifiedMember}
-          />
-        </div>
-      </main>
-    </div>
+      <div className="mt-8">
+        <EventsClient
+          initialEvents={eventsData.items}
+          dict={dict.events}
+          canCreatePlatformWide={canCreatePlatformWide}
+          manageableCommunities={manageableCommunities}
+          isVerifiedMember={isVerifiedMember}
+        />
+      </div>
+    </PortalShell>
   );
 }

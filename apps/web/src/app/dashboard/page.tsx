@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary, type MeResponse } from "@gibtu/shared";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { apiRequest } from "@/lib/api/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -63,78 +64,14 @@ export default async function DashboardPage() {
     isVerifiedMember &&
     (isPlatformAdmin || (d1User?.communityPermissions.length ?? 0) > 0);
 
-  return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
-            {dict.common.brandName}
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            {isVerifiedMember && (
-              <>
-                <Link
-                  href="/network"
-                  className="border border-navy bg-navy px-3.5 py-1.5 text-sm font-medium text-surface hover:bg-navy/90"
-                >
-                  {dict.dashboard.networkLink}
-                </Link>
-                <Link
-                  href="/directory"
-                  className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-                >
-                  {dict.dashboard.directoryLink}
-                </Link>
-                <Link
-                  href="/events"
-                  className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-                >
-                  {dict.dashboard.eventsLink}
-                </Link>
-                <Link
-                  href="/tickets"
-                  className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-                >
-                  {dict.dashboard.ticketsLink}
-                </Link>
-                <Link
-                  href="/profile"
-                  className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-                >
-                  {dict.dashboard.editProfileLink}
-                </Link>
-              </>
-            )}
-            {canCheckIn && (
-              <Link
-                href="/check-in"
-                className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
-              >
-                {dict.dashboard.checkInLink}
-              </Link>
-            )}
-            {isPlatformAdmin && (
-              <>
-                <Link
-                  href="/admin/verifications"
-                  className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
-                >
-                  {dict.dashboard.adminQueueLink}
-                </Link>
-                <Link
-                  href="/admin/communities"
-                  className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
-                >
-                  {dict.dashboard.adminCommunitiesLink}
-                </Link>
-                <Link
-                  href="/admin/announcement"
-                  className="border border-brass bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:bg-brass/10"
-                >
-                  {dict.dashboard.adminAnnouncementLink}
-                </Link>
-              </>
-            )}
+  if (!d1User) {
+    return (
+      <div className="min-h-screen flex flex-col bg-paper text-ink">
+        <header className="border-b border-border bg-surface">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5">
+            <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
+              {dict.common.brandName}
+            </Link>
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
@@ -144,10 +81,19 @@ export default async function DashboardPage() {
               </button>
             </form>
           </div>
-        </div>
-      </header>
+        </header>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
+          <div role="alert" className="border border-brass bg-surface px-4 py-3 text-sm text-ink">
+            {dict.dashboard.apiErrorBanner}
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
+  return (
+    <PortalShell me={d1User} profile={d1Profile} activeNav="dashboard">
+      <div>
         <div className="border-b border-border pb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
             {dict.dashboard.eyebrow}
@@ -262,7 +208,47 @@ export default async function DashboardPage() {
             </section>
           )}
         </div>
-      </main>
-    </div>
+
+        {(canCheckIn || isPlatformAdmin) && (
+          <section className="mt-8 border border-brass bg-surface p-6">
+            <h2 className="font-heading text-lg font-semibold text-navy">
+              Yönetim ve Organizasyon Araçları
+            </h2>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {canCheckIn && (
+                <Link
+                  href="/check-in"
+                  className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                >
+                  {dict.dashboard.checkInLink}
+                </Link>
+              )}
+              {isPlatformAdmin && (
+                <>
+                  <Link
+                    href="/admin/verifications"
+                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                  >
+                    {dict.dashboard.adminQueueLink}
+                  </Link>
+                  <Link
+                    href="/admin/communities"
+                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                  >
+                    {dict.dashboard.adminCommunitiesLink}
+                  </Link>
+                  <Link
+                    href="/admin/announcement"
+                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                  >
+                    {dict.dashboard.adminAnnouncementLink}
+                  </Link>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+    </PortalShell>
   );
 }

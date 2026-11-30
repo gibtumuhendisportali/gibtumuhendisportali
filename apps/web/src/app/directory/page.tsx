@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   getDictionary,
@@ -6,6 +5,7 @@ import {
   type MeResponse,
 } from "@gibtu/shared";
 import { DirectoryClient } from "@/components/directory/DirectoryClient";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { apiRequest } from "@/lib/api/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -99,49 +99,25 @@ export default async function DirectoryPage({ searchParams }: DirectoryPageProps
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-          <Link href="/dashboard" className="font-heading text-lg font-semibold text-navy">
-            {dict.common.brandName}
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/profile"
-              className="border border-border px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.dashboard.editProfileLink}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="border border-border px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.directory.backToDashboard}
-            </Link>
-          </div>
+    <PortalShell me={me.user} profile={me.profile} activeNav="directory">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
+        {dict.directory.eyebrow}
+      </p>
+      <h1 className="mt-2 font-heading text-3xl font-semibold text-navy">
+        {dict.directory.title}
+      </h1>
+      <p className="mt-2 text-sm text-ink-muted">{dict.directory.subtitle}</p>
+
+      {apiError ? (
+        <div
+          role="alert"
+          className="mt-8 border border-brass bg-surface px-4 py-3 text-sm text-ink"
+        >
+          {dict.dashboard.apiErrorBanner}
         </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">
-          {dict.directory.eyebrow}
-        </p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold text-navy">
-          {dict.directory.title}
-        </h1>
-        <p className="mt-2 text-sm text-ink-muted">{dict.directory.subtitle}</p>
-
-        {apiError ? (
-          <div
-            role="alert"
-            className="mt-8 border border-brass bg-surface px-4 py-3 text-sm text-ink"
-          >
-            {dict.dashboard.apiErrorBanner}
-          </div>
-        ) : (
-          <DirectoryClient data={data} filters={{ q, userType, department }} />
-        )}
-      </main>
-    </div>
+      ) : (
+        <DirectoryClient data={data} filters={{ q, userType, department }} />
+      )}
+    </PortalShell>
   );
 }

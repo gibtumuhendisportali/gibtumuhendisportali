@@ -7,6 +7,7 @@ import {
   type MemberProfileDetail,
   type MeResponse,
 } from "@gibtu/shared";
+import { PortalShell } from "../../../components/portal/PortalShell";
 import { ApiClientError, apiRequest } from "../../../lib/api/client";
 import { createServerSupabaseClient } from "../../../lib/supabase/server";
 
@@ -111,30 +112,28 @@ export default async function MemberProfilePage(props: {
   const employmentLabel = getEmploymentLabel(member.employmentStatus, dict.profile);
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
-            {dict.common.brandName}
+    <PortalShell
+      me={meData.user}
+      profile={meData.profile}
+      activeNav={meData.user.id === userId ? "profile" : "directory"}
+    >
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/directory"
+            className="border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-navy hover:border-navy"
+          >
+            ← {dict.memberProfile.backToDirectory}
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
+          {meData.user.id === userId && (
             <Link
-              href="/directory"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+              href="/profile"
+              className="border border-navy bg-navy px-3.5 py-1.5 text-xs font-medium text-surface"
             >
-              {dict.memberProfile.backToDirectory}
+              {dict.dashboard.editProfileLink}
             </Link>
-            <Link
-              href="/dashboard"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.profile.backToDashboard}
-            </Link>
-          </div>
+          )}
         </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10 space-y-6">
         <section className="border border-border bg-surface p-6 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             {avatarUrl ? (
@@ -334,7 +333,7 @@ export default async function MemberProfilePage(props: {
             )}
           </section>
         )}
-      </main>
-    </div>
+      </div>
+    </PortalShell>
   );
 }

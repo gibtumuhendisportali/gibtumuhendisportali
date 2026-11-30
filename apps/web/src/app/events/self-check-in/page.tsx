@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary, type MeResponse } from "@gibtu/shared";
 import { SelfCheckInClient } from "../../../components/events/SelfCheckInClient";
+import { PortalShell } from "../../../components/portal/PortalShell";
 import { ApiClientError, apiRequest } from "../../../lib/api/client";
 import { createServerSupabaseClient } from "../../../lib/supabase/server";
 
@@ -60,30 +60,8 @@ export default async function EventSelfCheckInPage(props: {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper text-ink">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
-            {dict.common.brandName}
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/events"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.dashboard.eventsLink}
-            </Link>
-            <Link
-              href="/dashboard"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
-            >
-              {dict.events.backToDashboard}
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+    <PortalShell me={meData.user} profile={meData.profile} activeNav="selfCheckIn">
+      <div className="mx-auto max-w-3xl">
         <p className="text-xs font-medium uppercase tracking-widest text-brass">
           {dict.selfCheckIn.eyebrow}
         </p>
@@ -95,7 +73,7 @@ export default async function EventSelfCheckInPage(props: {
         <div className="mt-8">
           <SelfCheckInClient initialCode={initialCode} dict={dict.selfCheckIn} />
         </div>
-      </main>
-    </div>
+      </div>
+    </PortalShell>
   );
 }
