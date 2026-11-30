@@ -1,9 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getDictionary, type FeaturedAnnouncement } from "@gibtu/shared";
+import { redirect } from "next/navigation";
+import {
+  getDictionary,
+  type EventsListResponse,
+  type FeaturedAnnouncement,
+  type MeResponse,
+  type NetworkFeedResponse,
+} from "@gibtu/shared";
 import { EditorialPortalVisual } from "@/components/landing/EditorialPortalVisual";
 import { SiteHeader } from "@/components/landing/SiteHeader";
+import { NetworkClient } from "@/components/network/NetworkClient";
 import { apiRequest } from "@/lib/api/client";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +44,294 @@ export default async function HomePage() {
     ctaHref: "/register",
     updatedAt: "2026-11-29T00:00:00Z",
   });
+
+  const supabase = await createServerSupabaseClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      if (!user.email_confirmed_at) {
+        redirect("/verify-email");
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (session?.access_token) {
+        let meData: MeResponse | null = null;
+        try {
+          meData = await apiRequest<MeResponse>("/v1/me", {
+            accessToken: session.access_token,
+          });
+        } catch {
+          meData = null;
+        }
+
+        if (meData) {
+          if (!meData.onboarded || !meData.user) {
+            redirect("/onboarding");
+          }
+          if (meData.user.verificationStatus !== "verified") {
+            redirect("/dashboard");
+          }
+
+          const [feed, eventsData] = await Promise.all([
+            apiRequest<NetworkFeedResponse>("/v1/network", {
+              accessToken: session.access_token,
+            }).catch(() => ({ items: [] })),
+            apiRequest<EventsListResponse>("/v1/events", {
+              accessToken: session.access_token,
+            }).catch(() => ({ items: [] })),
+          ]);
+
+          const isPlatformAdmin = meData.user.role === "platform_admin";
+          const isOrganizer =
+            isPlatformAdmin || meData.user.communityPermissions.length > 0;
+          const upcomingEvents = eventsData.items.slice(0, 3);
+
+          return (
+            <div className="min-h-screen flex flex-col bg-paper text-ink">
+              <header className="sticky top-0 z-30 border-b border-border bg-surface">
+                <div className="bg-navy px-4 py-1.5 text-center text-[10px] font-medium tracking-[0.12em] text-paper/90 sm:px-6 sm:text-left sm:text-[11px]">
+                  <div className="mx-auto flex max-w-6xl items-center justify-between">
+                    <span className="truncate">{dict.landing.eyebrow}</span>
+                    <span className="hidden shrink-0 text-brass sm:inline">YAZEK • REP</span>
+                  </div>
+                </div>
+
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+                  <Link href="/" className="flex items-center gap-3 text-navy">
+                    <Image
+                      src="/brand/gibtu-logo.png"
+                      alt="Gaziantep İslam Bilim ve Teknoloji Üniversitesi Logosu"
+                      width={1024}
+                      height={490}
+                      priority
+                      className="h-9 w-auto object-contain sm:h-10"
+                    />
+                    <span className="hidden font-heading text-sm font-semibold tracking-tight text-navy sm:inline-block lg:text-base">
+                      {dict.common.brandName}
+                    </span>
+                  </Link>
+
+                  <nav className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <Link
+                      href="/"
+                      className="border border-navy bg-navy px-3 py-1.5 text-xs font-medium text-surface"
+                    >
+                      {dict.dashboard.networkLink}
+                    </Link>
+                    <Link
+                      href="/directory"
+                      className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                    >
+                      {dict.dashboard.directoryLink}
+                    </Link>
+                    <Link
+                      href="/events"
+                      className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                    >
+                      {dict.dashboard.eventsLink}
+                    </Link>
+                    <Link
+                      href="/events/self-check-in"
+                      className="border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10"
+                    >
+                      QR Katılım
+                    </Link>
+                    <Link
+                      href={`/members/${meData.user.id}`}
+                      className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                    >
+                      Profilim
+                    </Link>
+                    <Link
+                      href="/dashboard"
+                      className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                    >
+                      Panel
+                    </Link>
+                    <form action="/auth/signout" method="post">
+                      <button
+                        type="submit"
+                        className="border border-navy px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
+                      >
+                        {dict.common.logout}
+                      </button>
+                    </form>
+                  </nav>
+                </div>
+              </header>
+
+              <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+                {announcement.isVisible && (
+                  <section className="mb-8 border border-navy bg-navy p-5 text-paper sm:p-6">
+                    <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brass">
+                          {announcement.eyebrow} · {announcement.dayNumber} {announcement.monthLabel}
+                        </span>
+                        <h2 className="mt-1 font-heading text-xl font-semibold text-paper sm:text-2xl">
+                          {announcement.title}
+                        </h2>
+                        <p className="mt-1.5 max-w-3xl text-sm text-paper/80">
+                          {announcement.description}
+                        </p>
+                      </div>
+                      <Link
+                        href="/events"
+                        className="shrink-0 border border-brass bg-brass px-4 py-2 text-center text-xs font-medium text-navy hover:opacity-90"
+                      >
+                        {dict.dashboard.eventsLink}
+                      </Link>
+                    </div>
+                  </section>
+                )}
+
+                <div className="grid gap-8 lg:grid-cols-12">
+                  <div className="lg:col-span-8">
+                    <div className="mb-6">
+                      <p className="text-xs font-medium uppercase tracking-widest text-brass">
+                        {dict.network.eyebrow}
+                      </p>
+                      <h1 className="mt-1 font-heading text-2xl font-semibold text-navy sm:text-3xl">
+                        {dict.network.title}
+                      </h1>
+                      <p className="mt-1 text-sm text-muted">{dict.network.subtitle}</p>
+                    </div>
+
+                    <NetworkClient
+                      initialPosts={feed.items}
+                      dict={dict.network}
+                      dashboardDict={dict.dashboard}
+                    />
+                  </div>
+
+                  <aside className="space-y-6 lg:col-span-4">
+                    <section className="border border-border bg-surface p-5 space-y-3">
+                      <p className="text-xs font-medium uppercase tracking-widest text-brass">
+                        {meData.profile?.userType === "alumni"
+                          ? dict.dashboard.userTypeAlumni
+                          : dict.dashboard.userTypeStudent}
+                      </p>
+                      <h2 className="font-heading text-xl font-semibold text-navy">
+                        {meData.profile?.fullName ?? meData.user.email}
+                      </h2>
+                      {meData.profile && (
+                        <p className="text-xs text-muted">
+                          {meData.profile.department} · {meData.profile.entryYear}
+                          {meData.profile.graduationYear ? ` – ${meData.profile.graduationYear}` : ""}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        <Link
+                          href={`/members/${meData.user.id}`}
+                          className="border border-navy bg-navy px-3 py-1.5 text-xs font-medium text-surface"
+                        >
+                          Profilim & Rozetlerim
+                        </Link>
+                        <Link
+                          href="/profile"
+                          className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        >
+                          {dict.dashboard.editProfileLink}
+                        </Link>
+                        <Link
+                          href="/tickets"
+                          className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        >
+                          {dict.dashboard.ticketsLink}
+                        </Link>
+                      </div>
+                    </section>
+
+                    <section className="border border-border bg-surface p-5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h2 className="font-heading text-lg font-semibold text-navy">
+                          {dict.dashboard.eventsLink}
+                        </h2>
+                        <Link href="/events" className="text-xs font-medium text-brass hover:underline">
+                          Tümü →
+                        </Link>
+                      </div>
+                      {upcomingEvents.length === 0 ? (
+                        <p className="text-xs text-muted">{dict.events.emptyState}</p>
+                      ) : (
+                        <div className="space-y-3">
+                          {upcomingEvents.map((ev) => (
+                            <div key={ev.id} className="border-t border-border pt-3">
+                              <p className="text-xs font-medium text-brass">
+                                {new Date(ev.startsAt).toLocaleDateString("tr-TR", {
+                                  day: "2-digit",
+                                  month: "short",
+                                })}
+                                {" · "}
+                                {ev.location}
+                              </p>
+                              <p className="mt-0.5 font-heading text-sm font-semibold text-navy">
+                                {ev.title}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+
+                    {isOrganizer && (
+                      <section className="border border-brass bg-surface p-5 space-y-3">
+                        <h2 className="font-heading text-lg font-semibold text-navy">
+                          Yönetim Araçları
+                        </h2>
+                        <div className="flex flex-col gap-2">
+                          <Link
+                            href="/events"
+                            className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                          >
+                            Etkinlik & Salon QR Yönetimi
+                          </Link>
+                          <Link
+                            href="/check-in"
+                            className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                          >
+                            {dict.dashboard.checkInLink}
+                          </Link>
+                          {isPlatformAdmin && (
+                            <>
+                              <Link
+                                href="/admin/verifications"
+                                className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              >
+                                {dict.dashboard.adminQueueLink}
+                              </Link>
+                              <Link
+                                href="/admin/communities"
+                                className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              >
+                                {dict.dashboard.adminCommunitiesLink}
+                              </Link>
+                              <Link
+                                href="/admin/announcement"
+                                className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              >
+                                {dict.dashboard.adminAnnouncementLink}
+                              </Link>
+                            </>
+                          )}
+                        </div>
+                      </section>
+                    )}
+                  </aside>
+                </div>
+              </main>
+            </div>
+          );
+        }
+      }
+    }
+  }
 
   return (
     <div id="ana-sayfa" className="min-h-screen flex flex-col bg-paper text-ink">
