@@ -9,6 +9,8 @@ import {
   type NetworkCategory,
   type NetworkPostItem,
 } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface NetworkClientProps {
   initialPosts: NetworkPostItem[];
@@ -41,7 +43,7 @@ export function NetworkClient({
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [busyPostId, setBusyPostId] = useState<string | null>(null);
   const [confirmDeletePostId, setConfirmDeletePostId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const categoryLabels: Record<NetworkCategory, string> = {
     advice: dict.categoryAdvice,
@@ -60,26 +62,21 @@ export function NetworkClient({
   async function handlePublish(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPublishing(true);
-    setError(null);
     try {
-      const response = await fetch("/api/portal/network", {
+      const response = await portalFetch(toast, "/api/portal/network", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category, title, content }),
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Paylaşım oluşturulamadı.");
-        return;
-      }
+      if (!response) return;
       setTitle("");
       setContent("");
+      toast.success(dict.publishSuccess);
       router.refresh();
-      window.location.reload();
+      // Reload so the server-rendered feed includes the new post, after the toast is visible.
+      window.setTimeout(() => window.location.reload(), 900);
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setPublishing(false);
     }
@@ -88,10 +85,10 @@ export function NetworkClient({
   async function handleLike(postId: string) {
     setBusyPostId(postId);
     try {
-      const response = await fetch(`/api/portal/network/${postId}/like`, {
+      const response = await portalFetch(toast, `/api/portal/network/${postId}/like`, {
         method: "POST",
       });
-      if (!response.ok) return;
+      if (!response) return;
       const body = (await response.json()) as { liked: boolean };
       setPosts((prev) =>
         prev.map((p) =>
@@ -104,6 +101,8 @@ export function NetworkClient({
             : p,
         ),
       );
+    } catch {
+      toastTechnicalError(toast);
     } finally {
       setBusyPostId(null);
     }
@@ -111,25 +110,24 @@ export function NetworkClient({
 
   async function handleComment(postId: string) {
     const draft = (commentDrafts[postId] ?? "").trim();
-    if (draft.length < 2) return;
+    if (draft.length < 2) {
+      toast.warning(dict.commentTooShort);
+      return;
+    }
     setBusyPostId(postId);
-    setError(null);
     try {
-      const response = await fetch(`/api/portal/network/${postId}/comments`, {
+      const response = await portalFetch(toast, `/api/portal/network/${postId}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: draft }),
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Yorum eklenemedi.");
-        return;
-      }
+      if (!response) return;
       setCommentDrafts((prev) => ({ ...prev, [postId]: "" }));
+      toast.success(dict.commentSuccess);
       router.refresh();
-      window.location.reload();
+      window.setTimeout(() => window.location.reload(), 900);
+    } catch {
+      toastTechnicalError(toast);
     } finally {
       setBusyPostId(null);
     }
@@ -137,23 +135,17 @@ export function NetworkClient({
 
   async function handleDelete(postId: string) {
     setBusyPostId(postId);
-    setError(null);
     try {
-      const response = await fetch(`/api/portal/network/${postId}`, {
+      const response = await portalFetch(toast, `/api/portal/network/${postId}`, {
         method: "DELETE",
       });
-      if (!response.ok) {
-        const payload = (await response.json().catch(() => ({}))) as {
-          error?: { message?: string };
-        };
-        setError(payload.error?.message ?? "Paylaşım silinemedi.");
-        return;
-      }
+      if (!response) return;
       setConfirmDeletePostId(null);
       setPosts((prev) => prev.filter((p) => p.id !== postId));
+      toast.success(dict.deleteSuccess);
       router.refresh();
     } catch {
-      setError("Paylaşım silinirken bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyPostId(null);
     }
@@ -166,12 +158,6 @@ export function NetworkClient({
 
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {error}
-        </div>
-      )}
-
       {/* Compose Card */}
       <section className="rounded-xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">

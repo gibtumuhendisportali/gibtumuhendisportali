@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Dictionary, FeaturedAnnouncement } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface AdminAnnouncementClientProps {
   initial: FeaturedAnnouncement;
@@ -24,17 +26,14 @@ export function AdminAnnouncementClient({ initial, dict }: AdminAnnouncementClie
   const [ctaHref, setCtaHref] = useState(initial.ctaHref);
 
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSaving(true);
-    setMessage(null);
-    setError(null);
 
     try {
-      const response = await fetch("/api/portal/admin/announcement", {
+      const response = await portalFetch(toast, "/api/portal/admin/announcement", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -52,19 +51,12 @@ export function AdminAnnouncementClient({ initial, dict }: AdminAnnouncementClie
         }),
       });
 
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
+      if (!response) return;
 
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Duyuru kaydedilemedi.");
-        return;
-      }
-
-      setMessage(dict.saveSuccess);
+      toast.success(dict.saveSuccess);
       router.refresh();
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setSaving(false);
     }
@@ -72,16 +64,6 @@ export function AdminAnnouncementClient({ initial, dict }: AdminAnnouncementClie
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5 border border-border bg-surface p-6">
-      {message && (
-        <div className="border border-sage bg-paper px-4 py-3 text-sm text-navy">
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {error}
-        </div>
-      )}
 
       <label className="flex items-center gap-3 border border-border bg-paper px-4 py-3 text-sm font-medium text-navy">
         <input

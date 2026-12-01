@@ -73,3 +73,27 @@ export function toastNetworkError(toast: Toast): void {
     duration: 7000,
   });
 }
+
+/**
+ * `fetch` wrapper for `/api/portal/*` calls from client components.
+ * On any failure it shows the matching toast (network / technical / API message)
+ * and returns `null`; on success it returns the `Response` for the caller to read.
+ */
+export async function portalFetch(
+  toast: Toast,
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response | null> {
+  let response: Response;
+  try {
+    response = await fetch(input, init);
+  } catch {
+    toastNetworkError(toast);
+    return null;
+  }
+  if (!response.ok) {
+    await toastResponseError(toast, response);
+    return null;
+  }
+  return response;
+}

@@ -143,6 +143,9 @@ export const tr: Dictionary = {
         "Robotik, gömülü sistemler ve elektronik tasarım odağındaki çalışmaları ve etkinlikleriyle mühendislik ekosistemini destekler.",
     },
     featuredEvent: {
+      heading: "Yaklaşan etkinlikler ve duyurular",
+      emptyTitle: "Şimdilik sessiz ama çok sürmez 🌱",
+      emptyBody: "Şu an yayında bir duyuru yok. Yeni etkinlikler ve buluşmalar planlanıyor; yakında burada sizlerle olacağız. Bizi takipte kalın 💙",
       eyebrow: "Yaklaşan Özel Buluşma",
       statusBadge: "Hazırlık Aşamasında • Detaylar Kesinleşince Paylaşılacak",
       title: "3 Aralık Dünya Mühendisler Günü",
@@ -591,6 +594,10 @@ export const tr: Dictionary = {
     deleteButton: "Sil",
     commentPlaceholder: "Yorum veya yanıt yazın...",
     commentButton: "Yanıtla",
+    publishSuccess: "Paylaşımınız yayınlandı.",
+    commentSuccess: "Yorumunuz eklendi.",
+    deleteSuccess: "Paylaşım silindi.",
+    commentTooShort: "Yorum en az 2 karakter olmalıdır.",
     viewAuthorProfile: "Profili Gör",
   },
 };

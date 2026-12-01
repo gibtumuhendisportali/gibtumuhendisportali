@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { getDictionary, type AdminVerificationItem } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 const dict = getDictionary("tr");
 
@@ -14,42 +16,40 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
   const [rejectingUserId, setRejectingUserId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const toast = useToast();
 
   async function submitDecision(
     userId: string,
     decision: "verified" | "rejected",
     reason?: string,
   ) {
-    setErrorMessage(null);
-    setFeedback(null);
+    if (decision === "rejected" && (!reason || reason.length < 5)) {
+      toast.warning(dict.adminVerifications.rejectionReasonPlaceholder);
+      return;
+    }
+
     setBusyUserId(userId);
-
     try {
-      const response = await fetch(`/api/portal/admin/verifications/${userId}/decision`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          decision,
-          ...(decision === "rejected" && reason ? { rejectionReason: reason } : {}),
-        }),
-      });
-
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          error?: { message?: string };
-        } | null;
-        setErrorMessage(body?.error?.message ?? dict.adminVerifications.decisionError);
-        return;
-      }
+      const response = await portalFetch(
+        toast,
+        `/api/portal/admin/verifications/${userId}/decision`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            decision,
+            ...(decision === "rejected" && reason ? { rejectionReason: reason } : {}),
+          }),
+        },
+      );
+      if (!response) return;
 
       setItems((prev) => prev.filter((item) => item.userId !== userId));
       setRejectingUserId(null);
       setRejectionReason("");
-      setFeedback(dict.adminVerifications.decisionSuccess);
+      toast.success(dict.adminVerifications.decisionSuccess);
     } catch {
-      setErrorMessage(dict.adminVerifications.decisionError);
+      toastTechnicalError(toast);
     } finally {
       setBusyUserId(null);
     }
@@ -57,16 +57,6 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
 
   return (
     <div className="mt-8 space-y-4">
-      {errorMessage && (
-        <div role="alert" className="border border-brass bg-surface px-4 py-3 text-sm text-ink">
-          {errorMessage}
-        </div>
-      )}
-      {feedback && (
-        <div role="status" className="border border-sage bg-surface px-4 py-3 text-sm text-ink">
-          {feedback}
-        </div>
-      )}
 
       {items.length === 0 ? (
         <div className="border border-border bg-surface p-8 text-sm text-ink-muted">

@@ -7,6 +7,8 @@ import type {
   CommunitySummary,
   Dictionary,
 } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface AdminCommunitiesClientProps {
   communities: CommunitySummary[];
@@ -23,8 +25,7 @@ export function AdminCommunitiesClient({
   const [communities, setCommunities] = useState<CommunitySummary[]>(initialCommunities);
   const [members, setMembers] = useState<AdminMemberPermissionItem[]>(initialMembers);
   const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   const [newName, setNewName] = useState("");
   const [newSlug, setNewSlug] = useState("");
@@ -34,10 +35,8 @@ export function AdminCommunitiesClient({
   async function handleCreateCommunity(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setCreatingCommunity(true);
-    setMessage(null);
-    setError(null);
     try {
-      const response = await fetch("/api/portal/admin/communities", {
+      const response = await portalFetch(toast, "/api/portal/admin/communities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -46,26 +45,17 @@ export function AdminCommunitiesClient({
           description: newDescription || undefined,
         }),
       });
-      const payload = (await response.json().catch(() => ({}))) as
-        | CommunitySummary
-        | { error?: { message?: string } };
-      if (!response.ok) {
-        setError(
-          "error" in payload && payload.error?.message
-            ? payload.error.message
-            : "Topluluk oluşturulamadı.",
-        );
-        return;
-      }
+      if (!response) return;
+      const payload = (await response.json()) as CommunitySummary;
 
-      setCommunities((prev) => [...prev, payload as CommunitySummary]);
+      setCommunities((prev) => [...prev, payload]);
       setNewName("");
       setNewSlug("");
       setNewDescription("");
-      setMessage(dict.createSuccess);
+      toast.success(dict.createSuccess);
       router.refresh();
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setCreatingCommunity(false);
     }
@@ -74,10 +64,8 @@ export function AdminCommunitiesClient({
   async function handleGrant(userId: string, community: CommunitySummary) {
     const key = `${userId}:${community.id}`;
     setBusyKey(key);
-    setMessage(null);
-    setError(null);
     try {
-      const response = await fetch("/api/portal/admin/communities/permissions", {
+      const response = await portalFetch(toast, "/api/portal/admin/communities/permissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -86,13 +74,7 @@ export function AdminCommunitiesClient({
           role: "organizer",
         }),
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Yetki atanamadı.");
-        return;
-      }
+      if (!response) return;
 
       setMembers((prev) =>
         prev.map((m) =>
@@ -112,10 +94,10 @@ export function AdminCommunitiesClient({
             : m,
         ),
       );
-      setMessage(dict.grantSuccess);
+      toast.success(dict.grantSuccess);
       router.refresh();
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyKey(null);
     }
@@ -124,21 +106,13 @@ export function AdminCommunitiesClient({
   async function handleRevoke(userId: string, communityId: string) {
     const key = `${userId}:${communityId}`;
     setBusyKey(key);
-    setMessage(null);
-    setError(null);
     try {
-      const response = await fetch("/api/portal/admin/communities/permissions", {
+      const response = await portalFetch(toast, "/api/portal/admin/communities/permissions", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, communityId }),
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Yetki kaldırılamadı.");
-        return;
-      }
+      if (!response) return;
 
       setMembers((prev) =>
         prev.map((m) =>
@@ -152,10 +126,10 @@ export function AdminCommunitiesClient({
             : m,
         ),
       );
-      setMessage(dict.revokeSuccess);
+      toast.success(dict.revokeSuccess);
       router.refresh();
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyKey(null);
     }
@@ -171,16 +145,6 @@ export function AdminCommunitiesClient({
 
   return (
     <div className="space-y-4">
-      {message && (
-        <div className="border border-sage bg-surface px-4 py-3 text-sm text-navy">
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {error}
-        </div>
-      )}
 
       <div className="divide-y divide-border border border-border bg-surface">
         {members.map((member) => (

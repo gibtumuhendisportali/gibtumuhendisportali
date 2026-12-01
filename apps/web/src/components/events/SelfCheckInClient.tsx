@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Dictionary, SelfCheckInResponse } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface BarcodeDetectorLike {
   detect(source: HTMLVideoElement): Promise<Array<{ rawValue?: string }>>;
@@ -34,9 +36,8 @@ export function SelfCheckInClient({ initialCode, dict }: SelfCheckInClientProps)
   const [code, setCode] = useState(initialCode);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SelfCheckInResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
-  const [cameraNotice, setCameraNotice] = useState<string | null>(null);
+  const toast = useToast();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -70,46 +71,35 @@ export function SelfCheckInClient({ initialCode, dict }: SelfCheckInClientProps)
     if (!extracted) return;
 
     setSubmitting(true);
-    setError(null);
     setResult(null);
 
     try {
-      const response = await fetch("/api/portal/events/self-check-in", {
+      const response = await portalFetch(toast, "/api/portal/events/self-check-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: extracted }),
       });
-
-      const payload = (await response.json().catch(() => ({}))) as
-        | SelfCheckInResponse
-        | { error?: { message?: string } };
-
-      if (!response.ok) {
-        const message =
-          "error" in payload && payload.error?.message
-            ? payload.error.message
-            : "Katılım doğrulanamadı.";
-        setError(message);
-        return;
+      if (!response) return;
+      const payload = (await response.json()) as SelfCheckInResponse;
+      if (payload.result === "checked_in") {
+        toast.success(dict.successMessage);
+      } else {
+        toast.info(dict.alreadyCheckedInMessage);
       }
-
-      setResult(payload as SelfCheckInResponse);
+      setResult(payload);
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setSubmitting(false);
     }
   }
 
   async function startCamera() {
-    setCameraNotice(null);
-    setError(null);
-
     const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor })
       .BarcodeDetector;
 
     if (!ctor || !navigator.mediaDevices?.getUserMedia) {
-      setCameraNotice(dict.cameraUnsupported);
+      toast.warning(dict.cameraUnsupported);
       return;
     }
 
@@ -148,7 +138,7 @@ export function SelfCheckInClient({ initialCode, dict }: SelfCheckInClientProps)
       }, 450);
     } catch {
       stopCamera();
-      setCameraNotice(dict.cameraUnsupported);
+      toast.warning(dict.cameraUnsupported);
     }
   }
 
@@ -205,12 +195,6 @@ export function SelfCheckInClient({ initialCode, dict }: SelfCheckInClientProps)
           </div>
         </form>
 
-        {cameraNotice && (
-          <p className="mt-4 border border-border bg-paper px-4 py-2 text-xs text-muted">
-            {cameraNotice}
-          </p>
-        )}
-
         {cameraActive && (
           <div className="mt-4 overflow-hidden border border-border bg-paper p-2">
             <video
@@ -222,12 +206,6 @@ export function SelfCheckInClient({ initialCode, dict }: SelfCheckInClientProps)
           </div>
         )}
       </div>
-
-      {error && (
-        <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {error}
-        </div>
-      )}
 
       {result && (
         <div className="border border-sage bg-surface p-6 space-y-3">

@@ -72,7 +72,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
                     className={`px-3 py-1.5 text-sm font-medium transition-colors ${
                       isActive
                         ? "border-b-2 border-navy text-navy"
-                        : "text-ink-muted hover:text-navy"
+                        : "relative text-ink-muted hover:text-navy focus-visible:text-navy focus-visible:outline-none after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-navy after:transition-transform after:duration-300 after:ease-out after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none"
                     }`}
                   >
                     {item.label}

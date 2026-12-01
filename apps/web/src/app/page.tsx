@@ -595,9 +595,32 @@ export default async function HomePage() {
         </section>
 
         {/* 5. Dinamik Öne Çıkan Duyuru / Etkinlik Tanıtım Alanı */}
-        {announcement.isVisible && (
-          <section id="etkinlikler" className="border-b border-border py-12 sm:py-16 lg:py-20">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section id="etkinlikler" className="border-b border-border py-12 sm:py-16 lg:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mb-8 max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brass">
+                04 — {dict.nav.events}
+              </p>
+              <h2 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-navy sm:text-3xl">
+                {dict.landing.featuredEvent.heading}
+              </h2>
+            </div>
+            {!announcement.isVisible ? (
+              <div
+                data-reveal="up"
+                className="rounded-xl border border-border bg-surface px-6 py-10 text-center sm:px-10"
+              >
+                <p className="text-4xl" aria-hidden="true">
+                  🌤️
+                </p>
+                <h3 className="mt-4 font-heading text-xl font-semibold text-navy">
+                  {dict.landing.featuredEvent.emptyTitle}
+                </h3>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
+                  {dict.landing.featuredEvent.emptyBody}
+                </p>
+              </div>
+            ) : (
               <div
                 data-reveal="up"
                 className="grid border border-navy bg-navy text-paper lg:grid-cols-12"
@@ -659,9 +682,9 @@ export default async function HomePage() {
                   </div>
                 </div>
               </div>
-            </div>
-          </section>
-        )}
+            )}
+          </div>
+        </section>
       </main>
 
       {/* 6. Kurumsal Footer ve KVKK Bağlantıları */}

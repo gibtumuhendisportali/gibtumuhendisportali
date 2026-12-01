@@ -109,42 +109,21 @@ export function useToast(): ToastApi {
 
 /* ------------------------------------------------------------------ */
 
-const VARIANT_STYLES: Record<
-  ToastVariant,
-  { card: string; title: string; body: string; icon: string; bar: string; close: string }
-> = {
-  success: {
-    card: "border-navy bg-navy",
-    title: "text-paper",
-    body: "text-paper/80",
-    icon: "bg-brass text-navy",
-    bar: "bg-brass",
-    close: "text-paper/60 hover:text-paper",
-  },
-  error: {
-    card: "border-brass bg-surface",
-    title: "text-navy",
-    body: "text-ink",
-    icon: "bg-navy text-paper",
-    bar: "bg-navy",
-    close: "text-ink-muted hover:text-navy",
-  },
-  warning: {
-    card: "border-brass bg-paper",
-    title: "text-navy",
-    body: "text-ink",
-    icon: "bg-brass text-paper",
-    bar: "bg-brass",
-    close: "text-ink-muted hover:text-navy",
-  },
-  info: {
-    card: "border-border bg-surface",
-    title: "text-navy",
-    body: "text-ink-muted",
-    icon: "bg-sage text-paper",
-    bar: "bg-sage",
-    close: "text-ink-muted hover:text-navy",
-  },
+const TOAST_STYLE = {
+  card: "border-brass bg-surface",
+  title: "text-navy",
+  body: "text-ink",
+  icon: "bg-navy text-paper",
+  bar: "bg-navy",
+  close: "text-ink-muted hover:text-navy",
+};
+
+// Every variant shares the same look (the original error style); only the icon glyph and title differ.
+const VARIANT_STYLES: Record<ToastVariant, typeof TOAST_STYLE> = {
+  success: TOAST_STYLE,
+  error: TOAST_STYLE,
+  warning: TOAST_STYLE,
+  info: TOAST_STYLE,
 };
 
 function ToastIcon({ variant }: { variant: ToastVariant }) {

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Dictionary, EventItem } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface HomeEventsStripClientProps {
   initialEvents: EventItem[];
@@ -17,22 +19,15 @@ export function HomeEventsStripClient({
   const router = useRouter();
   const [events, setEvents] = useState<EventItem[]>(initialEvents);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
   async function handleQuickRegister(eventId: string) {
     setBusyId(eventId);
-    setError(null);
     try {
-      const response = await fetch(`/api/portal/events/${eventId}/register`, {
+      const response = await portalFetch(toast, `/api/portal/events/${eventId}/register`, {
         method: "POST",
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setError(payload.error?.message ?? "Kayıt işlemi başarısız oldu.");
-        return;
-      }
+      if (!response) return;
       setEvents((prev) =>
         prev.map((ev) =>
           ev.id === eventId
@@ -45,9 +40,10 @@ export function HomeEventsStripClient({
             : ev,
         ),
       );
+      toast.success(dict.registerSuccess);
       router.refresh();
     } catch {
-      setError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyId(null);
     }
@@ -98,12 +94,6 @@ export function HomeEventsStripClient({
           Tümünü Gör →
         </Link>
       </div>
-
-      {error && (
-        <div className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900">
-          {error}
-        </div>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {events.map((ev) => {

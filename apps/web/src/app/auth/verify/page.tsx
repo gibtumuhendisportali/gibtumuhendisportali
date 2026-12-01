@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { emailSchema, getDictionary } from "@gibtu/shared";
 import { AuthPageShell } from "@/components/layout/AuthPageShell";
+import {
+  isTechnicalAuthError,
+  toastNetworkError,
+  toastTechnicalError,
+} from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const dict = getDictionary("tr");
@@ -14,24 +20,21 @@ function VerifyContent() {
   const initialEmail = searchParams.get("email") ?? "";
 
   const [email, setEmail] = useState(initialEmail);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const toast = useToast();
 
   async function handleResend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatusMessage(null);
-    setErrorMessage(null);
 
     const parsed = emailSchema.safeParse(email);
     if (!parsed.success) {
-      setErrorMessage(dict.auth.verify.resendMissingEmail);
+      toast.warning(dict.auth.verify.resendMissingEmail);
       return;
     }
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setErrorMessage(dict.auth.configMissingError);
+      toastTechnicalError(toast);
       return;
     }
 
@@ -45,15 +48,15 @@ function VerifyContent() {
         },
       });
 
-      if (error) {
-        // Return neutral guidance without leaking account existence.
-        setStatusMessage(dict.auth.verify.resendSuccess);
+      if (error && isTechnicalAuthError(error)) {
+        toastTechnicalError(toast);
         return;
       }
 
-      setStatusMessage(dict.auth.verify.resendSuccess);
+      // Same neutral message whether or not the account exists (no account enumeration).
+      toast.success(dict.auth.verify.resendSuccess, { duration: 7000 });
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastNetworkError(toast);
     } finally {
       setIsSending(false);
     }
@@ -74,17 +77,6 @@ function VerifyContent() {
       </p>
 
       <form onSubmit={handleResend} noValidate className="mt-6 space-y-3 border-t border-border pt-6">
-        {errorMessage && (
-          <div role="alert" className="border border-brass bg-paper px-3.5 py-2 text-sm text-ink">
-            {errorMessage}
-          </div>
-        )}
-        {statusMessage && (
-          <div role="status" className="border border-sage bg-paper px-3.5 py-2 text-sm text-ink">
-            {statusMessage}
-          </div>
-        )}
-
         <div>
           <label htmlFor="verify-email" className="block text-xs font-medium text-navy">
             {dict.auth.emailLabel}

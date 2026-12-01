@@ -90,6 +90,9 @@ export interface Dictionary {
     };
     featuredEvent: {
       eyebrow: string;
+      heading: string;
+      emptyTitle: string;
+      emptyBody: string;
       statusBadge: string;
       title: string;
       description: string;
@@ -486,6 +489,10 @@ export interface Dictionary {
     deleteButton: string;
     commentPlaceholder: string;
     commentButton: string;
+    publishSuccess: string;
+    commentSuccess: string;
+    deleteSuccess: string;
+    commentTooShort: string;
     viewAuthorProfile: string;
   };
 }

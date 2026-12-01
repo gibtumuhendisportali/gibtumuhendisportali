@@ -9,6 +9,8 @@ import {
   type EmploymentStatus,
   type MeResponse,
 } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 const dict = getDictionary("tr");
 
@@ -61,8 +63,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   const [cvKey, setCvKey] = useState<string | null>(initialProfile.cvKey);
   const [cvBusy, setCvBusy] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const toast = useToast();
 
   const avatarUrl = avatarKeyToUrl(avatarKey);
   const cvUrl = cvKeyToUrl(cvKey);
@@ -70,34 +71,28 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   async function handleAvatarUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    setErrorMessage(null);
-    setSuccessMessage(null);
     setAvatarBusy(true);
 
     try {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch("/api/portal/profile/avatar", {
+      const response = await portalFetch(toast, "/api/portal/profile/avatar", {
         method: "POST",
         body: formData,
       });
+      if (!response) return;
 
-      const body = (await response.json().catch(() => null)) as {
-        avatarKey?: string | null;
-        error?: { message?: string };
-      } | null;
-
-      if (!response.ok || !body?.avatarKey) {
-        setErrorMessage(body?.error?.message ?? dict.auth.genericError);
+      const body = (await response.json()) as { avatarKey?: string | null };
+      if (!body.avatarKey) {
+        toastTechnicalError(toast);
         return;
       }
 
       setAvatarKey(body.avatarKey);
-      setSuccessMessage(dict.profile.avatarSuccess);
+      toast.success(dict.profile.avatarSuccess);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
       setAvatarBusy(false);
       event.target.value = "";
@@ -105,22 +100,17 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   }
 
   async function handleAvatarRemove() {
-    setErrorMessage(null);
-    setSuccessMessage(null);
     setAvatarBusy(true);
 
     try {
-      const response = await fetch("/api/portal/profile/avatar", {
+      const response = await portalFetch(toast, "/api/portal/profile/avatar", {
         method: "DELETE",
       });
-      if (!response.ok) {
-        setErrorMessage(dict.auth.genericError);
-        return;
-      }
+      if (!response) return;
       setAvatarKey(null);
-      setSuccessMessage(dict.profile.avatarRemoved);
+      toast.success(dict.profile.avatarRemoved);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
       setAvatarBusy(false);
     }
@@ -129,34 +119,28 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   async function handleCvUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    setErrorMessage(null);
-    setSuccessMessage(null);
     setCvBusy(true);
 
     try {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch("/api/portal/profile/cv", {
+      const response = await portalFetch(toast, "/api/portal/profile/cv", {
         method: "POST",
         body: formData,
       });
+      if (!response) return;
 
-      const body = (await response.json().catch(() => null)) as {
-        cvKey?: string | null;
-        error?: { message?: string };
-      } | null;
-
-      if (!response.ok || !body?.cvKey) {
-        setErrorMessage(body?.error?.message ?? dict.auth.genericError);
+      const body = (await response.json()) as { cvKey?: string | null };
+      if (!body.cvKey) {
+        toastTechnicalError(toast);
         return;
       }
 
       setCvKey(body.cvKey);
-      setSuccessMessage(dict.profile.cvSuccess);
+      toast.success(dict.profile.cvSuccess);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
       setCvBusy(false);
       event.target.value = "";
@@ -164,22 +148,17 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
   }
 
   async function handleCvRemove() {
-    setErrorMessage(null);
-    setSuccessMessage(null);
     setCvBusy(true);
 
     try {
-      const response = await fetch("/api/portal/profile/cv", {
+      const response = await portalFetch(toast, "/api/portal/profile/cv", {
         method: "DELETE",
       });
-      if (!response.ok) {
-        setErrorMessage(dict.auth.genericError);
-        return;
-      }
+      if (!response) return;
       setCvKey(null);
-      setSuccessMessage(dict.profile.cvRemoved);
+      toast.success(dict.profile.cvRemoved);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
       setCvBusy(false);
     }
@@ -187,8 +166,6 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
-    setSuccessMessage(null);
 
     const skills = skillsText
       .split(",")
@@ -223,31 +200,22 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
     });
 
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      setErrorMessage(firstIssue?.message ?? dict.auth.genericError);
+      toast.warning(parsed.error.issues[0]?.message ?? dict.auth.genericError);
       return;
     }
 
     setIsSaving(true);
     try {
-      const response = await fetch("/api/portal/profile", {
+      const response = await portalFetch(toast, "/api/portal/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
+      if (!response) return;
 
-      const body = (await response.json().catch(() => null)) as {
-        error?: { message?: string };
-      } | null;
-
-      if (!response.ok) {
-        setErrorMessage(body?.error?.message ?? dict.auth.genericError);
-        return;
-      }
-
-      setSuccessMessage(dict.profile.saveSuccess);
+      toast.success(dict.profile.saveSuccess);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
       setIsSaving(false);
     }
@@ -255,17 +223,6 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
 
   return (
     <div className="mt-8 space-y-8">
-      {errorMessage && (
-        <div role="alert" className="border border-brass bg-surface px-4 py-3 text-sm text-ink">
-          {errorMessage}
-        </div>
-      )}
-      {successMessage && (
-        <div role="status" className="border border-sage bg-surface px-4 py-3 text-sm text-ink">
-          {successMessage}
-        </div>
-      )}
-
       {/* Avatar Section */}
       <section className="border border-border bg-surface p-6">
         <h2 className="font-heading text-lg font-semibold text-navy">

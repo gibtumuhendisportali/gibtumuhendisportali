@@ -146,6 +146,9 @@ export const en: Dictionary = {
         "Supports the engineering ecosystem through hands-on workshops and projects in robotics, embedded systems, and electronics.",
     },
     featuredEvent: {
+      heading: "Upcoming events and announcements",
+      emptyTitle: "Quiet for now, but not for long 🌱",
+      emptyBody: "There are no announcements right now. New events and meetups are on the way; we will see you here soon. Stay tuned 💙",
       eyebrow: "Upcoming Gathering",
       statusBadge: "In Preparation • Details Pending Confirmation",
       title: "December 3 — World Engineers Day",
@@ -594,6 +597,10 @@ export const en: Dictionary = {
     deleteButton: "Delete",
     commentPlaceholder: "Write a reply...",
     commentButton: "Reply",
+    publishSuccess: "Your post has been published.",
+    commentSuccess: "Your comment has been added.",
+    deleteSuccess: "Post deleted.",
+    commentTooShort: "Comment must be at least 2 characters.",
     viewAuthorProfile: "View Profile",
   },
 };

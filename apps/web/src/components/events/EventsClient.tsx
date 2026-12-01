@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Dictionary, EventItem } from "@gibtu/shared";
+import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 interface ManageableCommunity {
   communityId: string;
@@ -47,8 +49,7 @@ export function EventsClient({
   const router = useRouter();
   const [events, setEvents] = useState<EventItem[]>(initialEvents);
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const toast = useToast();
 
   const canCreate = canCreatePlatformWide || manageableCommunities.length > 0;
   const manageableCommunityIds = new Set(
@@ -71,19 +72,11 @@ export function EventsClient({
 
   async function handleRegister(eventId: string) {
     setBusyEventId(eventId);
-    setActionError(null);
-    setActionMessage(null);
     try {
-      const response = await fetch(`/api/portal/events/${eventId}/register`, {
+      const response = await portalFetch(toast, `/api/portal/events/${eventId}/register`, {
         method: "POST",
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setActionError(payload.error?.message ?? "Kayıt işlemi başarısız oldu.");
-        return;
-      }
+      if (!response) return;
 
       setEvents((prev) =>
         prev.map((item) =>
@@ -97,10 +90,10 @@ export function EventsClient({
             : item,
         ),
       );
-      setActionMessage(dict.registerSuccess);
+      toast.success(dict.registerSuccess);
       router.refresh();
     } catch {
-      setActionError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyEventId(null);
     }
@@ -108,19 +101,11 @@ export function EventsClient({
 
   async function handleCancel(eventId: string) {
     setBusyEventId(eventId);
-    setActionError(null);
-    setActionMessage(null);
     try {
-      const response = await fetch(`/api/portal/events/${eventId}/cancel`, {
+      const response = await portalFetch(toast, `/api/portal/events/${eventId}/cancel`, {
         method: "POST",
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setActionError(payload.error?.message ?? "İptal işlemi başarısız oldu.");
-        return;
-      }
+      if (!response) return;
 
       setEvents((prev) =>
         prev.map((item) =>
@@ -134,10 +119,10 @@ export function EventsClient({
             : item,
         ),
       );
-      setActionMessage(dict.cancelSuccess);
+      toast.success(dict.cancelSuccess);
       router.refresh();
     } catch {
-      setActionError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyEventId(null);
     }
@@ -145,27 +130,19 @@ export function EventsClient({
 
   async function handleCancelEvent(eventId: string) {
     setBusyEventId(eventId);
-    setActionError(null);
-    setActionMessage(null);
     try {
-      const response = await fetch(`/api/portal/events/${eventId}/status`, {
+      const response = await portalFetch(toast, `/api/portal/events/${eventId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "cancelled" }),
       });
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-      if (!response.ok) {
-        setActionError(payload.error?.message ?? "Etkinlik iptal edilemedi.");
-        return;
-      }
+      if (!response) return;
 
       setEvents((prev) => prev.filter((item) => item.id !== eventId));
-      setActionMessage(dict.cancelEventSuccess);
+      toast.success(dict.cancelEventSuccess);
       router.refresh();
     } catch {
-      setActionError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setBusyEventId(null);
     }
@@ -174,14 +151,12 @@ export function EventsClient({
   async function handleCreateEvent(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setCreating(true);
-    setActionError(null);
-    setActionMessage(null);
 
     try {
       const startsAtIso = startsAt ? new Date(startsAt).toISOString() : "";
       const endsAtIso = endsAt ? new Date(endsAt).toISOString() : "";
 
-      const response = await fetch("/api/portal/events", {
+      const response = await portalFetch(toast, "/api/portal/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -198,14 +173,7 @@ export function EventsClient({
         }),
       });
 
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: { message?: string };
-      };
-
-      if (!response.ok) {
-        setActionError(payload.error?.message ?? "Etkinlik oluşturulamadı.");
-        return;
-      }
+      if (!response) return;
 
       setTitle("");
       setDescription("");
@@ -215,11 +183,12 @@ export function EventsClient({
       setCapacity("60");
       setBadgeTitle("");
       setBadgeDescription("");
-      setActionMessage(dict.createSuccess);
+      toast.success(dict.createSuccess);
       router.refresh();
-      window.location.reload();
+      // Reload so the server-rendered list includes the new event, after the toast is visible.
+      window.setTimeout(() => window.location.reload(), 900);
     } catch {
-      setActionError("Bağlantı hatası oluştu.");
+      toastTechnicalError(toast);
     } finally {
       setCreating(false);
     }
@@ -227,16 +196,6 @@ export function EventsClient({
 
   return (
     <div className="space-y-8">
-      {actionMessage && (
-        <div className="border border-sage bg-surface px-4 py-3 text-sm text-navy">
-          {actionMessage}
-        </div>
-      )}
-      {actionError && (
-        <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          {actionError}
-        </div>
-      )}
 
       {events.length === 0 ? (
         <div className="border border-border bg-surface p-8 text-center text-sm text-muted">
