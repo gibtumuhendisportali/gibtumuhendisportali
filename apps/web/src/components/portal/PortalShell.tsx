@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getDictionary, type MeResponse } from "@gibtu/shared";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 
 export type PortalNavKey =
   | "feed"
@@ -86,7 +87,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
               <>
                 <Link
                   href={`/members/${me.id}`}
-                  className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`btn-press rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     activeNav === "profile"
                       ? "bg-navy text-surface"
                       : "border border-border bg-paper text-navy hover:border-navy"
@@ -96,7 +97,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
                 </Link>
                 <Link
                   href="/profile"
-                  className="hidden border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy sm:inline-block"
+                  className="btn-press rounded-lg hidden border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy sm:inline-block"
                 >
                   Profili Düzenle
                 </Link>
@@ -106,7 +107,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
             {isOrganizer && (
               <Link
                 href={isPlatformAdmin ? "/admin/verifications" : "/check-in"}
-                className={`border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`btn-press rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   activeNav === "admin"
                     ? "border-brass bg-brass text-navy"
                     : "border-brass bg-paper text-navy hover:bg-brass/10"
@@ -118,7 +119,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
 
             <Link
               href="/dashboard"
-              className={`border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`btn-press rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeNav === "dashboard"
                   ? "border-navy bg-navy text-surface"
                   : "border-border bg-paper text-navy hover:border-navy"
@@ -127,14 +128,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
               Hesap
             </Link>
 
-            <form action="/auth/signout" method="post">
-              <button
-                type="submit"
-                className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-navy hover:text-navy"
-              >
-                {dict.common.logout}
-              </button>
-            </form>
+            <SignOutButton className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-navy hover:text-navy" />
           </div>
         </div>
 
@@ -147,7 +141,7 @@ export function PortalShell({ me, profile, activeNav, children }: PortalShellPro
                 <Link
                   key={item.key}
                   href={item.href}
-                  className={`shrink-0 px-3 py-1 text-xs font-medium ${
+                  className={`btn-press rounded-lg shrink-0 px-3 py-1 text-xs font-medium ${
                     isActive
                       ? "bg-navy text-surface"
                       : "border border-border bg-paper text-navy"

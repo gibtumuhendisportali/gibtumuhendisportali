@@ -85,13 +85,13 @@ export default async function CheckInPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/events"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
             >
               {dict.dashboard.eventsLink}
             </Link>
             <Link
               href="/dashboard"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
             >
               {dict.checkIn.backToDashboard}
             </Link>

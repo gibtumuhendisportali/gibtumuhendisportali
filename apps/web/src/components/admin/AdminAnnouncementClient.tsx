@@ -229,7 +229,7 @@ export function AdminAnnouncementClient({ initial, dict }: AdminAnnouncementClie
         <button
           type="submit"
           disabled={saving}
-          className="border border-navy bg-navy px-5 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
+          className="rounded-lg border border-navy bg-navy px-5 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
         >
           {saving ? dict.savingButton : dict.saveButton}
         </button>

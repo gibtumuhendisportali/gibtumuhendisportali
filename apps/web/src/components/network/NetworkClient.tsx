@@ -416,7 +416,7 @@ export function NetworkClient({
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/members/${post.authorUserId}`}
-                      className="rounded-lg border border-border bg-paper px-3 py-1 text-xs font-medium text-navy hover:border-navy"
+                      className="btn-press rounded-lg border border-border bg-paper px-3 py-1 text-xs font-medium text-navy hover:border-navy"
                     >
                       {dict.viewAuthorProfile} →
                     </Link>

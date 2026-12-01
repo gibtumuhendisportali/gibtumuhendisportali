@@ -197,7 +197,7 @@ export function CheckInClient({ events, dict }: CheckInClientProps) {
               <button
                 type="submit"
                 disabled={submitting || !qrToken.trim()}
-                className="border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
+                className="rounded-lg border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
               >
                 {submitting ? dict.verifyingButton : dict.verifyButton}
               </button>
@@ -206,7 +206,7 @@ export function CheckInClient({ events, dict }: CheckInClientProps) {
                 <button
                   type="button"
                   onClick={() => void startCamera()}
-                  className="border border-border bg-paper px-4 py-2 text-sm font-medium text-navy hover:border-navy"
+                  className="rounded-lg border border-border bg-paper px-4 py-2 text-sm font-medium text-navy hover:border-navy"
                 >
                   {dict.cameraScanButton}
                 </button>
@@ -214,7 +214,7 @@ export function CheckInClient({ events, dict }: CheckInClientProps) {
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="border border-brass bg-paper px-4 py-2 text-sm font-medium text-navy"
+                  className="rounded-lg border border-brass bg-paper px-4 py-2 text-sm font-medium text-navy"
                 >
                   {dict.cameraStopButton}
                 </button>

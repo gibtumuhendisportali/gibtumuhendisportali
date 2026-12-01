@@ -1,10 +1,17 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getDictionary, loginSchema } from "@gibtu/shared";
+import { FloatingLabelInput } from "@/components/forms/FloatingLabelInput";
 import { AuthPageShell } from "@/components/layout/AuthPageShell";
+import {
+  isTechnicalAuthError,
+  toastNetworkError,
+  toastTechnicalError,
+} from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { sanitizeRedirectPath } from "@/lib/supabase/redirect";
 
@@ -22,29 +29,58 @@ function LoginForm() {
         : null;
   const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/");
 
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(initialError);
+  const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const signedOut = searchParams.get("signedout") === "1";
+
+  // Status passed via query (?error=… from auth callback / sign-out, ?signedout=1) → toast once.
+  useEffect(() => {
+    if (initialError) {
+      toast.error(initialError, { duration: 7000 });
+    } else if (signedOut) {
+      toast.success(dict.toast.logoutSuccess);
+    }
+    if (initialError || signedOut) {
+      // Drop the one-shot flags so a refresh doesn't replay the toast.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("error");
+      url.searchParams.delete("signedout");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    }
+  }, [initialError, signedOut, toast]);
+
+  function clearInvalid(field: string) {
+    setInvalidFields((prev) => {
+      if (!prev.has(field)) return prev;
+      const next = new Set(prev);
+      next.delete(field);
+      return next;
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
 
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      setErrorMessage(firstIssue?.message ?? dict.auth.login.invalidCredentials);
+      setInvalidFields(new Set(parsed.error.issues.map((i) => String(i.path[0]))));
+      toast.warning(parsed.error.issues[0]?.message ?? dict.auth.login.invalidCredentials);
       return;
     }
+    setInvalidFields(new Set());
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setErrorMessage(dict.auth.configMissingError);
+      toastTechnicalError(toast);
       return;
     }
 
     setIsSubmitting(true);
+    let redirecting = false;
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: parsed.data.email,
@@ -53,26 +89,37 @@ function LoginForm() {
 
       if (error) {
         const lower = error.message.toLowerCase();
-        if (lower.includes("email not confirmed")) {
-          setErrorMessage(dict.auth.login.emailNotConfirmed);
+        if (isTechnicalAuthError(error)) {
+          toastTechnicalError(toast);
+        } else if (lower.includes("email not confirmed")) {
+          toast.warning(dict.auth.login.emailNotConfirmed, { duration: 7000 });
         } else {
-          setErrorMessage(dict.auth.login.invalidCredentials);
+          setInvalidFields(new Set(["email", "password"]));
+          toast.error(dict.auth.login.invalidCredentials);
         }
         return;
       }
 
       if (data.user && !data.user.email_confirmed_at) {
+        redirecting = true;
+        toast.info(dict.auth.login.emailNotConfirmed, { duration: 7000 });
         router.push(`/auth/verify?email=${encodeURIComponent(parsed.data.email)}`);
         router.refresh();
         return;
       }
 
-      router.push(nextPath);
-      router.refresh();
+      // Show success, then redirect after a short beat so the toast is readable.
+      redirecting = true;
+      toast.success(dict.auth.login.successToast, { duration: 2500 });
+      window.setTimeout(() => {
+        router.push(nextPath);
+        router.refresh();
+      }, 900);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastNetworkError(toast);
     } finally {
-      setIsSubmitting(false);
+      // Keep the button disabled while navigating away to prevent double submits.
+      if (!redirecting) setIsSubmitting(false);
     }
   }
 
@@ -89,52 +136,40 @@ function LoginForm() {
       </p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-        {errorMessage && (
-          <div
-            role="alert"
-            className="border border-brass bg-paper px-3.5 py-2.5 text-sm text-ink"
-          >
-            {errorMessage}
-          </div>
-        )}
+        <FloatingLabelInput
+          id="email"
+          name="email"
+          type="email"
+          label={dict.auth.emailLabel}
+          autoComplete="email"
+          required
+          invalid={invalidFields.has("email")}
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearInvalid("email");
+          }}
+        />
 
-        <div>
-          <label htmlFor="email" className="block text-xs font-medium text-navy">
-            {dict.auth.emailLabel}
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={dict.auth.emailPlaceholder}
-            className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="block text-xs font-medium text-navy">
-            {dict.auth.passwordLabel}
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-          />
-        </div>
+        <FloatingLabelInput
+          id="password"
+          name="password"
+          type="password"
+          label={dict.auth.passwordLabel}
+          autoComplete="current-password"
+          required
+          invalid={invalidFields.has("password")}
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearInvalid("password");
+          }}
+        />
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg btn-press w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-surface hover:opacity-90 disabled:opacity-60"
         >
           {isSubmitting ? dict.auth.submitLoading : dict.auth.login.submitLabel}
         </button>

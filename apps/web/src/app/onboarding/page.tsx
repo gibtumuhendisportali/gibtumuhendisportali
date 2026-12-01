@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary, type MeResponse } from "@gibtu/shared";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { OnboardingForm } from "@/components/onboarding/OnboardingForm";
 import { apiRequest } from "@/lib/api/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -54,14 +55,7 @@ export default async function OnboardingPage() {
           <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
             {dict.common.brandName}
           </Link>
-          <form action="/auth/signout" method="post">
-            <button
-              type="submit"
-              className="border border-navy px-3.5 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
-            >
-              {dict.common.logout}
-            </button>
-          </form>
+          <SignOutButton className="rounded-lg border border-navy px-3.5 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-surface" />
         </div>
       </header>
 

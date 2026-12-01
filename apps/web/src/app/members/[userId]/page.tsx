@@ -121,14 +121,14 @@ export default async function MemberProfilePage(props: {
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/directory"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-navy shadow-sm transition-colors hover:border-navy"
+            className="btn-press inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-navy shadow-sm transition-colors hover:border-navy"
           >
             ← {dict.memberProfile.backToDirectory}
           </Link>
           {meData.user.id === userId && (
             <Link
               href="/profile"
-              className="inline-flex items-center rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-navy/90"
+              className="btn-press inline-flex items-center rounded-full bg-navy px-4 py-1.5 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-navy/90"
             >
               {dict.dashboard.editProfileLink}
             </Link>
@@ -174,7 +174,7 @@ export default async function MemberProfilePage(props: {
                 {member.contactEmail && (
                   <a
                     href={`mailto:${member.contactEmail}`}
-                    className="rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                    className="btn-press rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                   >
                     E-posta
                   </a>
@@ -184,7 +184,7 @@ export default async function MemberProfilePage(props: {
                     href={member.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                    className="btn-press rounded-full border border-border bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                   >
                     LinkedIn
                   </a>
@@ -194,7 +194,7 @@ export default async function MemberProfilePage(props: {
                     href={cvUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full bg-navy px-3.5 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
+                    className="btn-press rounded-full bg-navy px-3.5 py-1.5 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
                   >
                     {dict.memberProfile.downloadCvButton}
                   </a>
@@ -348,7 +348,7 @@ export default async function MemberProfilePage(props: {
                       href={cvUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
+                      className="btn-press inline-block rounded-lg bg-navy px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-navy/90"
                     >
                       {dict.memberProfile.downloadCvButton}
                     </a>
@@ -368,7 +368,7 @@ export default async function MemberProfilePage(props: {
                       href={member.linkedinUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                      className="btn-press rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       LinkedIn
                     </a>
@@ -378,7 +378,7 @@ export default async function MemberProfilePage(props: {
                       href={member.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                      className="btn-press rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       GitHub
                     </a>
@@ -388,7 +388,7 @@ export default async function MemberProfilePage(props: {
                       href={member.websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
+                      className="btn-press rounded-full border border-border bg-paper px-4 py-1.5 text-xs font-medium text-navy transition-colors hover:border-navy"
                     >
                       Web Sitesi
                     </a>

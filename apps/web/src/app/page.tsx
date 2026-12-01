@@ -11,6 +11,7 @@ import {
 } from "@gibtu/shared";
 import { HomeEventsStripClient } from "@/components/events/HomeEventsStripClient";
 import { EditorialPortalVisual } from "@/components/landing/EditorialPortalVisual";
+import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { NetworkClient } from "@/components/network/NetworkClient";
 import { PortalShell } from "@/components/portal/PortalShell";
@@ -130,7 +131,7 @@ export default async function HomePage() {
                     </div>
                     <Link
                       href="/events"
-                      className="shrink-0 rounded-lg border border-brass bg-brass px-4 py-2.5 text-center text-xs font-semibold text-navy hover:opacity-90"
+                      className="btn-press shrink-0 rounded-lg border border-brass bg-brass px-4 py-2.5 text-center text-xs font-semibold text-navy hover:opacity-90"
                     >
                       {dict.dashboard.eventsLink} →
                     </Link>
@@ -211,19 +212,19 @@ export default async function HomePage() {
                     <div className="flex flex-wrap gap-2">
                       <Link
                         href={`/members/${meData.user.id}`}
-                        className="rounded-lg bg-navy px-3 py-1.5 text-xs font-medium text-surface"
+                        className="btn-press rounded-lg bg-navy px-3 py-1.5 text-xs font-medium text-surface"
                       >
                         Profilim & Rozetlerim
                       </Link>
                       <Link
                         href="/profile"
-                        className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        className="btn-press rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
                       >
                         {dict.dashboard.editProfileLink}
                       </Link>
                       <Link
                         href="/tickets"
-                        className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                        className="btn-press rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
                       >
                         {dict.dashboard.ticketsLink}
                       </Link>
@@ -295,7 +296,7 @@ export default async function HomePage() {
                     </p>
                     <Link
                       href="/events/self-check-in"
-                      className="inline-block rounded-lg border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10"
+                      className="btn-press inline-block rounded-lg border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10"
                     >
                       QR ile Katılım Tescille →
                     </Link>
@@ -309,13 +310,13 @@ export default async function HomePage() {
                       <div className="flex flex-col gap-2">
                         <Link
                           href="/events"
-                          className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                          className="btn-press rounded-lg border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
                         >
                           Etkinlik & Salon QR Yönetimi
                         </Link>
                         <Link
                           href="/check-in"
-                          className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                          className="btn-press rounded-lg border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
                         >
                           {dict.dashboard.checkInLink}
                         </Link>
@@ -323,19 +324,19 @@ export default async function HomePage() {
                           <>
                             <Link
                               href="/admin/verifications"
-                              className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              className="btn-press rounded-lg border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
                             >
                               {dict.dashboard.adminQueueLink}
                             </Link>
                             <Link
                               href="/admin/communities"
-                              className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              className="btn-press rounded-lg border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
                             >
                               {dict.dashboard.adminCommunitiesLink}
                             </Link>
                             <Link
                               href="/admin/announcement"
-                              className="border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
+                              className="btn-press rounded-lg border border-border bg-paper px-3 py-2 text-xs font-medium text-navy hover:border-navy"
                             >
                               {dict.dashboard.adminAnnouncementLink}
                             </Link>
@@ -356,12 +357,13 @@ export default async function HomePage() {
   return (
     <div id="ana-sayfa" className="min-h-screen flex flex-col bg-paper text-ink">
       <SiteHeader />
+      <ScrollReveal />
 
-      <main className="flex-1">
+      <main className="flex-1 overflow-x-clip">
         {/* 1. Asimetrik Editoryal Hero */}
         <section className="editorial-grid-bg border-b border-border">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-14 lg:py-20">
-            <div className="lg:col-span-7">
+            <div data-reveal="left" className="lg:col-span-7">
               <div className="inline-flex items-center gap-2.5 border-b border-brass pb-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brass">
                   {dict.common.phaseZeroBadge}
@@ -378,13 +380,13 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <Link
                   href="/register"
-                  className="w-full border border-navy bg-navy px-7 py-3.5 text-center text-sm font-medium text-paper transition-opacity hover:opacity-90 sm:w-auto"
+                  className="rounded-lg btn-press w-full border border-navy bg-navy px-7 py-3.5 text-center text-sm font-medium text-paper hover:opacity-90 sm:w-auto"
                 >
                   {dict.landing.primaryCta}
                 </Link>
                 <Link
                   href="/login"
-                  className="w-full border border-navy bg-surface px-7 py-3.5 text-center text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-paper sm:w-auto"
+                  className="rounded-lg btn-press w-full border border-navy bg-surface px-7 py-3.5 text-center text-sm font-medium text-navy hover:bg-navy hover:text-paper sm:w-auto"
                 >
                   {dict.landing.secondaryCta}
                 </Link>
@@ -417,7 +419,11 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div
+              data-reveal="right"
+              style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
+              className="lg:col-span-5"
+            >
               <EditorialPortalVisual />
             </div>
           </div>
@@ -441,8 +447,13 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-6 grid gap-10 md:grid-cols-3 md:gap-8">
-              {dict.landing.modules.map((mod) => (
-                <article key={mod.index} className="border-t-2 border-navy pt-6">
+              {dict.landing.modules.map((mod, i) => (
+                <article
+                  key={mod.index}
+                  data-reveal="right"
+                  style={{ "--reveal-delay": `${i * 120}ms` } as React.CSSProperties}
+                  className="border-t-2 border-navy pt-6"
+                >
                   <span className="text-xs font-semibold tracking-[0.16em] text-brass">
                     {mod.index}
                   </span>
@@ -461,7 +472,7 @@ export default async function HomePage() {
         {/* 3. Üyelik Süreci — İki Sütunlu Defter (Ledger) Akışı */}
         <section id="uyelik-sureci" className="border-b border-border py-12 sm:py-16 lg:py-20">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-5">
+            <div data-reveal="left" className="lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brass">
                 02 — {dict.landing.processHeading}
               </p>
@@ -477,9 +488,11 @@ export default async function HomePage() {
             </div>
 
             <ol className="divide-y divide-border border-y border-border lg:col-span-7">
-              {dict.landing.processSteps.map((step) => (
+              {dict.landing.processSteps.map((step, i) => (
                 <li
                   key={step.step}
+                  data-reveal="right"
+                  style={{ "--reveal-delay": `${i * 100}ms` } as React.CSSProperties}
                   className="grid gap-2 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6"
                 >
                   <span className="text-xs font-semibold uppercase tracking-[0.14em] text-brass sm:col-span-3">
@@ -515,7 +528,10 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-10 grid gap-8 md:grid-cols-2">
-              <article className="flex flex-col gap-5 border border-border bg-paper p-6 sm:flex-row sm:items-start sm:p-7">
+              <article
+                data-reveal="left"
+                className="flex flex-col gap-5 border border-border bg-paper p-6 sm:flex-row sm:items-start sm:p-7"
+              >
                 <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border border-border bg-navy">
                   <Image
                     src="/brand/yazek-logo.jpg"
@@ -541,7 +557,11 @@ export default async function HomePage() {
                 </div>
               </article>
 
-              <article className="flex flex-col gap-5 border border-border bg-paper p-6 sm:flex-row sm:items-start sm:p-7">
+              <article
+                data-reveal="right"
+                style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
+                className="flex flex-col gap-5 border border-border bg-paper p-6 sm:flex-row sm:items-start sm:p-7"
+              >
                 <div className="flex h-28 w-28 shrink-0 items-center justify-center">
                   <Image
                     src="/brand/rep-logo.png"
@@ -578,7 +598,10 @@ export default async function HomePage() {
         {announcement.isVisible && (
           <section id="etkinlikler" className="border-b border-border py-12 sm:py-16 lg:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="grid border border-navy bg-navy text-paper lg:grid-cols-12">
+              <div
+                data-reveal="up"
+                className="grid border border-navy bg-navy text-paper lg:grid-cols-12"
+              >
                 <div className="flex flex-col justify-between border-b border-paper/20 p-7 sm:p-8 lg:col-span-4 lg:border-b-0 lg:border-r lg:p-10">
                   <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brass">
                     {announcement.eyebrow}
@@ -619,7 +642,7 @@ export default async function HomePage() {
                     {announcement.ctaHref.startsWith("/") ? (
                       <Link
                         href={announcement.ctaHref}
-                        className="inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
+                        className="btn-press rounded-lg inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
                       >
                         {announcement.ctaLabel}
                       </Link>
@@ -628,7 +651,7 @@ export default async function HomePage() {
                         href={announcement.ctaHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
+                        className="btn-press rounded-lg inline-block w-full border border-brass bg-brass px-6 py-3 text-center text-sm font-medium text-navy transition-opacity hover:opacity-90 sm:w-auto"
                       >
                         {announcement.ctaLabel}
                       </a>

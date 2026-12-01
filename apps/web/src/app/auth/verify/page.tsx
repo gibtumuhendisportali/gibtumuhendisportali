@@ -102,7 +102,7 @@ function VerifyContent() {
         <button
           type="submit"
           disabled={isSending}
-          className="w-full border border-navy bg-paper px-4 py-2 text-sm font-medium text-navy hover:bg-navy hover:text-surface transition-colors disabled:opacity-60"
+          className="rounded-lg w-full border border-navy bg-paper px-4 py-2 text-sm font-medium text-navy hover:bg-navy hover:text-surface transition-colors disabled:opacity-60"
         >
           {isSending ? dict.auth.verify.resendLoading : dict.auth.verify.resendButton}
         </button>

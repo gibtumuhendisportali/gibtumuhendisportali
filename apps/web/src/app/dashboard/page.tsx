@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDictionary, type MeResponse } from "@gibtu/shared";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { apiRequest } from "@/lib/api/client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -72,14 +73,7 @@ export default async function DashboardPage() {
             <Link href="/" className="font-heading text-lg font-semibold tracking-tight text-navy">
               {dict.common.brandName}
             </Link>
-            <form action="/auth/signout" method="post">
-              <button
-                type="submit"
-                className="border border-navy px-3.5 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
-              >
-                {dict.common.logout}
-              </button>
-            </form>
+            <SignOutButton className="rounded-lg border border-navy px-3.5 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-navy hover:text-surface" />
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
@@ -218,7 +212,7 @@ export default async function DashboardPage() {
               {canCheckIn && (
                 <Link
                   href="/check-in"
-                  className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                  className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                 >
                   {dict.dashboard.checkInLink}
                 </Link>
@@ -227,19 +221,19 @@ export default async function DashboardPage() {
                 <>
                   <Link
                     href="/admin/verifications"
-                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                   >
                     {dict.dashboard.adminQueueLink}
                   </Link>
                   <Link
                     href="/admin/communities"
-                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                   >
                     {dict.dashboard.adminCommunitiesLink}
                   </Link>
                   <Link
                     href="/admin/announcement"
-                    className="border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                   >
                     {dict.dashboard.adminAnnouncementLink}
                   </Link>

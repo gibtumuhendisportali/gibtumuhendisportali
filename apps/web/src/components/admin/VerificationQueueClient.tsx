@@ -104,7 +104,7 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
                         type="button"
                         disabled={isBusy}
                         onClick={() => submitDecision(item.userId, "verified")}
-                        className="border border-navy bg-navy px-4 py-2 text-xs font-medium text-paper hover:opacity-90 disabled:opacity-60"
+                        className="rounded-lg border border-navy bg-navy px-4 py-2 text-xs font-medium text-paper hover:opacity-90 disabled:opacity-60"
                       >
                         {dict.adminVerifications.approveButton}
                       </button>
@@ -115,7 +115,7 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
                           setRejectingUserId(item.userId);
                           setRejectionReason("");
                         }}
-                        className="border border-border bg-paper px-4 py-2 text-xs font-medium text-ink hover:border-navy disabled:opacity-60"
+                        className="rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-ink hover:border-navy disabled:opacity-60"
                       >
                         {dict.adminVerifications.rejectButton}
                       </button>
@@ -139,7 +139,7 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
                         onClick={() =>
                           submitDecision(item.userId, "rejected", rejectionReason.trim())
                         }
-                        className="border border-navy bg-navy px-4 py-2 text-xs font-medium text-paper disabled:opacity-60"
+                        className="rounded-lg border border-navy bg-navy px-4 py-2 text-xs font-medium text-paper disabled:opacity-60"
                       >
                         {dict.adminVerifications.confirmRejectButton}
                       </button>
@@ -147,7 +147,7 @@ export function VerificationQueueClient({ initialItems }: VerificationQueueClien
                         type="button"
                         disabled={isBusy}
                         onClick={() => setRejectingUserId(null)}
-                        className="border border-border bg-paper px-4 py-2 text-xs font-medium text-ink"
+                        className="rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-ink"
                       >
                         {dict.adminVerifications.cancelButton}
                       </button>

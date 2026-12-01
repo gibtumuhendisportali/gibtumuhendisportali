@@ -12,8 +12,8 @@ export function SiteHeader() {
   const navItems = [
     { href: "#ana-sayfa", label: dict.nav.home },
     { href: "#moduller", label: dict.nav.network },
-    { href: "#etkinlikler", label: dict.nav.events },
     { href: "#kurucu-topluluklar", label: dict.nav.about },
+    { href: "#etkinlikler", label: dict.nav.events },
   ];
 
   return (
@@ -63,13 +63,13 @@ export function SiteHeader() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
-            className="px-3 py-2 text-sm font-medium text-navy transition-colors hover:text-brass"
+            className="btn-press px-3 py-2 text-sm font-medium text-navy hover:text-brass"
           >
             {dict.common.login}
           </Link>
           <Link
             href="/register"
-            className="border border-navy bg-navy px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-90"
+            className="rounded-lg btn-press border border-navy bg-navy px-4 py-2 text-sm font-medium text-paper hover:opacity-90"
           >
             {dict.common.register}
           </Link>
@@ -81,7 +81,7 @@ export function SiteHeader() {
           aria-controls="mobile-nav"
           aria-label={menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
           onClick={() => setMenuOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center border border-border px-3.5 py-2 text-xs font-medium text-navy md:hidden"
+          className="rounded-lg inline-flex items-center justify-center border border-border px-3.5 py-2 text-xs font-medium text-navy md:hidden"
         >
           {menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
         </button>
@@ -105,14 +105,14 @@ export function SiteHeader() {
             <Link
               href="/register"
               onClick={() => setMenuOpen(false)}
-              className="border border-navy bg-navy px-4 py-2.5 text-center text-sm font-medium text-paper"
+              className="rounded-lg btn-press border border-navy bg-navy px-4 py-2.5 text-center text-sm font-medium text-paper"
             >
               {dict.common.register}
             </Link>
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="border border-navy px-4 py-2.5 text-center text-sm font-medium text-navy"
+              className="rounded-lg btn-press border border-navy px-4 py-2.5 text-center text-sm font-medium text-navy"
             >
               {dict.common.login}
             </Link>

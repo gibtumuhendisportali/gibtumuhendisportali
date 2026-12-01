@@ -3,7 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getDictionary, registerSchema } from "@gibtu/shared";
+import { FloatingLabelInput } from "@/components/forms/FloatingLabelInput";
 import { AuthPageShell } from "@/components/layout/AuthPageShell";
+import {
+  isTechnicalAuthError,
+  toastNetworkError,
+  toastTechnicalError,
+} from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const dict = getDictionary("tr");
@@ -12,13 +19,22 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<Set<string>>(new Set());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const toast = useToast();
+
+  function clearInvalid(field: string) {
+    setInvalidFields((prev) => {
+      if (!prev.has(field)) return prev;
+      const next = new Set(prev);
+      next.delete(field);
+      return next;
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
 
     const parsed = registerSchema.safeParse({
       email,
@@ -27,14 +43,15 @@ export default function RegisterPage() {
     });
 
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      setErrorMessage(firstIssue?.message ?? dict.auth.genericError);
+      setInvalidFields(new Set(parsed.error.issues.map((i) => String(i.path[0]))));
+      toast.warning(parsed.error.issues[0]?.message ?? dict.auth.genericError);
       return;
     }
+    setInvalidFields(new Set());
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setErrorMessage(dict.auth.configMissingError);
+      toastTechnicalError(toast);
       return;
     }
 
@@ -50,14 +67,19 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        // Avoid exposing whether an account already exists.
-        setErrorMessage(dict.auth.genericError);
+        if (isTechnicalAuthError(error)) {
+          toastTechnicalError(toast);
+        } else {
+          // Avoid exposing whether an account already exists.
+          toast.error(dict.auth.genericError);
+        }
         return;
       }
 
+      toast.success(dict.auth.register.successToast, { duration: 6000 });
       setIsSuccess(true);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastNetworkError(toast);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,71 +111,58 @@ export default function RegisterPage() {
             </p>
             <Link
               href={`/auth/verify?email=${encodeURIComponent(email.trim())}`}
-              className="inline-block border border-navy bg-navy px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
+              className="rounded-lg btn-press inline-block border border-navy bg-navy px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
             >
               {dict.auth.register.goToVerify}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-            {errorMessage && (
-              <div
-                role="alert"
-                className="border border-brass bg-paper px-3.5 py-2.5 text-sm text-ink"
-              >
-                {errorMessage}
-              </div>
-            )}
+            <FloatingLabelInput
+              id="email"
+              name="email"
+              type="email"
+              label={dict.auth.emailLabel}
+              autoComplete="email"
+              required
+              invalid={invalidFields.has("email")}
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clearInvalid("email");
+              }}
+            />
 
-            <div>
-              <label htmlFor="email" className="block text-xs font-medium text-navy">
-                {dict.auth.emailLabel}
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={dict.auth.emailPlaceholder}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="password"
+              name="password"
+              type="password"
+              label={dict.auth.passwordLabel}
+              hint={dict.auth.passwordHint}
+              autoComplete="new-password"
+              required
+              invalid={invalidFields.has("password")}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clearInvalid("password");
+              }}
+            />
 
-            <div>
-              <label htmlFor="password" className="block text-xs font-medium text-navy">
-                {dict.auth.passwordLabel}
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-ink-muted">{dict.auth.passwordHint}</p>
-            </div>
-
-            <div>
-              <label htmlFor="passwordConfirm" className="block text-xs font-medium text-navy">
-                {dict.auth.passwordConfirmLabel}
-              </label>
-              <input
-                id="passwordConfirm"
-                name="passwordConfirm"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={passwordConfirm}
-                onChange={(e) => setPasswordConfirm(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="passwordConfirm"
+              name="passwordConfirm"
+              type="password"
+              label={dict.auth.passwordConfirmLabel}
+              autoComplete="new-password"
+              required
+              invalid={invalidFields.has("passwordConfirm")}
+              value={passwordConfirm}
+              onChange={(e) => {
+                setPasswordConfirm(e.target.value);
+                clearInvalid("passwordConfirm");
+              }}
+            />
 
             <p className="border-l-2 border-border pl-3 text-xs leading-relaxed text-ink-muted">
               {dict.auth.register.personalEmailNote}
@@ -162,7 +171,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg btn-press w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-surface hover:opacity-90 disabled:opacity-60"
             >
               {isSubmitting ? dict.auth.submitLoading : dict.auth.register.submitLabel}
             </button>

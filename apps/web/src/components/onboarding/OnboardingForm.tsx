@@ -9,6 +9,12 @@ import {
   onboardingInputSchema,
   type UserType,
 } from "@gibtu/shared";
+import {
+  toastNetworkError,
+  toastResponseError,
+  toastTechnicalError,
+} from "@/components/toast/feedback";
+import { useToast } from "@/components/toast/ToastProvider";
 
 const dict = getDictionary("tr");
 
@@ -22,12 +28,11 @@ export function OnboardingForm() {
   const [verificationNote, setVerificationNote] = useState("");
   const [kvkkDisclosureAccepted, setKvkkDisclosureAccepted] = useState(false);
   const [kvkkExplicitConsent, setKvkkExplicitConsent] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const toast = useToast();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
 
     const parsed = onboardingInputSchema.safeParse({
       fullName,
@@ -44,43 +49,46 @@ export function OnboardingForm() {
     });
 
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      setErrorMessage(firstIssue?.message ?? dict.auth.genericError);
+      toast.warning(parsed.error.issues[0]?.message ?? dict.auth.genericError);
       return;
     }
 
     setIsSubmitting(true);
+    let redirecting = false;
     try {
-      const response = await fetch("/api/portal/onboarding", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          error?: { message?: string };
-        } | null;
-        setErrorMessage(body?.error?.message ?? dict.auth.genericError);
+      let response: Response;
+      try {
+        response = await fetch("/api/portal/onboarding", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed.data),
+        });
+      } catch {
+        toastNetworkError(toast);
         return;
       }
 
-      router.push("/");
-      router.refresh();
+      if (!response.ok) {
+        await toastResponseError(toast, response);
+        return;
+      }
+
+      redirecting = true;
+      toast.success(dict.onboarding.successToast, { duration: 6000 });
+      window.setTimeout(() => {
+        router.push("/");
+        router.refresh();
+      }, 1200);
     } catch {
-      setErrorMessage(dict.auth.genericError);
+      toastTechnicalError(toast);
     } finally {
-      setIsSubmitting(false);
+      // Keep the button locked while navigating to avoid a duplicate application.
+      if (!redirecting) setIsSubmitting(false);
     }
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
-      {errorMessage && (
-        <div role="alert" className="border border-brass bg-paper px-4 py-3 text-sm text-ink">
-          {errorMessage}
-        </div>
-      )}
 
       <div>
         <label htmlFor="fullName" className="block text-xs font-medium text-navy">
@@ -231,7 +239,7 @@ export function OnboardingForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="rounded-lg w-full border border-navy bg-navy px-4 py-2.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {isSubmitting ? dict.onboarding.submittingButton : dict.onboarding.submitButton}
       </button>

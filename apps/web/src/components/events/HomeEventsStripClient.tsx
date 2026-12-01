@@ -65,13 +65,13 @@ export function HomeEventsStripClient({
         <div className="flex gap-2">
           <Link
             href="/events"
-            className="rounded-lg border border-border bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
+            className="btn-press rounded-lg border border-border bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
           >
             Etkinlik Sayfası
           </Link>
           <Link
             href="/tickets"
-            className="rounded-lg border border-border bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
+            className="btn-press rounded-lg border border-border bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
           >
             Biletlerim
           </Link>
@@ -93,7 +93,7 @@ export function HomeEventsStripClient({
         </div>
         <Link
           href="/events"
-          className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+          className="btn-press rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
         >
           Tümünü Gör →
         </Link>
@@ -174,13 +174,13 @@ export function HomeEventsStripClient({
                     </span>
                     <Link
                       href="/tickets"
-                      className="rounded-lg bg-navy px-3 py-1 text-[11px] font-medium text-surface"
+                      className="btn-press rounded-lg bg-navy px-3 py-1 text-[11px] font-medium text-surface"
                     >
                       {dict.viewTicketLink}
                     </Link>
                     <Link
                       href="/events/self-check-in"
-                      className="rounded-lg border border-brass bg-surface px-3 py-1 text-[11px] font-medium text-navy"
+                      className="btn-press rounded-lg border border-brass bg-surface px-3 py-1 text-[11px] font-medium text-navy"
                     >
                       QR Okut
                     </Link>
@@ -201,7 +201,7 @@ export function HomeEventsStripClient({
                     </button>
                     <Link
                       href={`/events#event-${ev.id}`}
-                      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
+                      className="btn-press rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-navy hover:border-navy"
                     >
                       Detay
                     </Link>

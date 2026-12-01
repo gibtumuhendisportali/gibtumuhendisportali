@@ -211,7 +211,7 @@ export function AdminCommunitiesClient({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleRevoke(member.userId, comm.id)}
-                    className="border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10 disabled:opacity-60"
+                    className="rounded-lg border border-brass bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:bg-brass/10 disabled:opacity-60"
                   >
                     {comm.name} ({dict.organizerRoleLabel}) · {dict.revokeButton}
                   </button>
@@ -221,7 +221,7 @@ export function AdminCommunitiesClient({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleGrant(member.userId, comm)}
-                    className="border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy disabled:opacity-60"
+                    className="rounded-lg border border-border bg-paper px-3 py-1.5 text-xs font-medium text-navy hover:border-navy disabled:opacity-60"
                   >
                     {comm.name} · {dict.grantButton}
                   </button>
@@ -282,7 +282,7 @@ export function AdminCommunitiesClient({
             <button
               type="submit"
               disabled={creatingCommunity}
-              className="border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
+              className="rounded-lg border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
             >
               {dict.createButton}
             </button>

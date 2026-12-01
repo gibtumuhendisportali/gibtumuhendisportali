@@ -87,13 +87,13 @@ export default async function EventVenueQrPage(props: {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/events/${eventId}/attendees`}
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
             >
               {dict.events.attendeesLink}
             </Link>
             <Link
               href="/events"
-              className="border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border bg-paper px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
             >
               {dict.dashboard.eventsLink}
             </Link>

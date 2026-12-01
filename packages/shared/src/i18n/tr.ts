@@ -18,6 +18,20 @@ export const tr: Dictionary = {
     loading: "Yükleniyor...",
     backToHome: "Ana Sayfaya Dön",
   },
+  toast: {
+    successTitle: "İşlem Başarılı",
+    errorTitle: "Bir Sorun Oluştu",
+    infoTitle: "Bilgi",
+    warningTitle: "Eksik Bilgi",
+    close: "Bildirimi kapat",
+    technicalErrorTitle: "Teknik Arıza",
+    technicalError:
+      "Teknik bir arıza nedeniyle işlem şu anda gerçekleştirilemedi. Lütfen biraz sonra tekrar deneyin.",
+    networkError:
+      "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    logoutPending: "Çıkış yapılıyor...",
+    logoutSuccess: "Çıkış işlemi başarılı. Oturumunuz güvenli şekilde kapatıldı.",
+  },
   nav: {
     home: "Ana Sayfa",
     network: "Mezun Ağı",
@@ -195,6 +209,7 @@ export const tr: Dictionary = {
       successBody:
         "Kayıt işleminiz alındı. Hesabınızı etkinleştirmek için e-posta kutunuza gönderilen doğrulama bağlantısına tıklayın.",
       goToVerify: "Doğrulama Bilgilendirmesine Git",
+      successToast: "Kayıt başarılı! Doğrulama bağlantısı e-posta adresinize gönderildi.",
     },
     login: {
       eyebrow: "Oturum Açma",
@@ -210,6 +225,7 @@ export const tr: Dictionary = {
         "Doğrulama bağlantısı geçersiz veya süresi dolmuş. Lütfen tekrar deneyin.",
       signoutError:
         "Çıkış işlemi sırasında sunucuyla iletişim kurulamadı; bu cihazdaki oturum çerezleri temizlendi.",
+      successToast: "Giriş işlemi başarılı, yönlendiriliyorsunuz...",
     },
     verify: {
       eyebrow: "E-posta Doğrulaması",
@@ -492,6 +508,8 @@ export const tr: Dictionary = {
     kvkkLinkText: "KVKK Aydınlatma ve Gizlilik İlkeleri",
     submitButton: "Başvuruyu Gönder",
     submittingButton: "Kaydediliyor...",
+    successToast:
+      "Başvurunuz başarıyla gönderildi! Yönetici onayının ardından portalın tüm özelliklerine erişebileceksiniz.",
     privacyDefaultNote:
       "Not: Profiliniz dizinde varsayılan olarak gizli tutulur. Onay sonrasında iletişim ve bağlantı görünürlüğünü ayrı ayrı yönetebileceksiniz.",
   },

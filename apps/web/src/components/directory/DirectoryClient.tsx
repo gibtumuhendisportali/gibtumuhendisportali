@@ -77,7 +77,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
 
         <button
           type="submit"
-          className="border border-navy bg-navy px-4 py-2 text-sm font-medium text-paper hover:opacity-90 md:col-span-2"
+          className="rounded-lg border border-navy bg-navy px-4 py-2 text-sm font-medium text-paper hover:opacity-90 md:col-span-2"
         >
           {dict.directory.filterButton}
         </button>
@@ -150,7 +150,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
                 <div className="mt-3">
                   <Link
                     href={`/members/${member.userId}`}
-                    className="inline-block rounded-lg border border-navy bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
+                    className="btn-press inline-block rounded-lg border border-navy bg-paper px-3.5 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-navy hover:text-surface"
                   >
                     {dict.directory.viewProfileLink}
                   </Link>
@@ -234,7 +234,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
           {data.page > 1 ? (
             <Link
               href={buildPageHref(data.page - 1)}
-              className="border border-border px-4 py-2 text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border px-4 py-2 text-navy hover:border-navy"
             >
               {dict.directory.prevPage}
             </Link>
@@ -247,7 +247,7 @@ export function DirectoryClient({ data, filters }: DirectoryClientProps) {
           {data.page < totalPages ? (
             <Link
               href={buildPageHref(data.page + 1)}
-              className="border border-border px-4 py-2 text-navy hover:border-navy"
+              className="btn-press rounded-lg border border-border px-4 py-2 text-navy hover:border-navy"
             >
               {dict.directory.nextPage}
             </Link>

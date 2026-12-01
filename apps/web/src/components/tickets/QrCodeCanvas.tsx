@@ -63,7 +63,7 @@ export function QrCodeCanvas({ token, label, copyLabel }: QrCodeCanvasProps) {
       <button
         type="button"
         onClick={() => void handleCopy()}
-        className="border border-border bg-surface px-3 py-1 text-xs font-medium text-navy hover:border-navy"
+        className="rounded-lg border border-border bg-surface px-3 py-1 text-xs font-medium text-navy hover:border-navy"
       >
         {copied ? "✓" : copyLabel}
       </button>

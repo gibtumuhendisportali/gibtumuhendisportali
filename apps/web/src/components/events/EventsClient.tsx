@@ -301,7 +301,7 @@ export function EventsClient({
                       <>
                         <Link
                           href="/tickets"
-                          className="border border-navy bg-navy px-4 py-2 text-xs font-medium text-surface transition-colors hover:bg-navy/90"
+                          className="btn-press rounded-lg border border-navy bg-navy px-4 py-2 text-xs font-medium text-surface transition-colors hover:bg-navy/90"
                         >
                           {dict.viewTicketLink}
                         </Link>
@@ -310,7 +310,7 @@ export function EventsClient({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleCancel(item.id)}
-                            className="border border-border bg-paper px-4 py-2 text-xs font-medium text-navy hover:border-navy disabled:opacity-60"
+                            className="rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-navy hover:border-navy disabled:opacity-60"
                           >
                             {isBusy ? dict.cancellingButton : dict.cancelButton}
                           </button>
@@ -321,7 +321,7 @@ export function EventsClient({
                         type="button"
                         disabled={!isVerifiedMember || isFull || isBusy}
                         onClick={() => void handleRegister(item.id)}
-                        className="border border-navy bg-navy px-4 py-2 text-xs font-medium text-surface transition-colors hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-navy bg-navy px-4 py-2 text-xs font-medium text-surface transition-colors hover:bg-navy/90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isBusy ? dict.registeringButton : dict.registerButton}
                       </button>
@@ -333,13 +333,13 @@ export function EventsClient({
                       <>
                         <Link
                           href={`/events/${item.id}/venue-qr`}
-                          className="border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                          className="btn-press rounded-lg border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                         >
                           {dict.venueQrLink}
                         </Link>
                         <Link
                           href={`/events/${item.id}/attendees`}
-                          className="border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
+                          className="btn-press rounded-lg border border-brass bg-paper px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
                         >
                           {dict.attendeesLink}
                         </Link>
@@ -347,7 +347,7 @@ export function EventsClient({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleCancelEvent(item.id)}
-                          className="border border-border bg-paper px-3.5 py-2 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800 disabled:opacity-60"
+                          className="rounded-lg border border-border bg-paper px-3.5 py-2 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800 disabled:opacity-60"
                         >
                           {isBusy ? dict.cancellingEventButton : dict.cancelEventButton}
                         </button>
@@ -503,7 +503,7 @@ export function EventsClient({
               <button
                 type="submit"
                 disabled={creating}
-                className="border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
+                className="rounded-lg border border-navy bg-navy px-5 py-2 text-sm font-medium text-surface transition-colors hover:bg-navy/90 disabled:opacity-60"
               >
                 {creating ? dict.creatingButton : dict.createButton}
               </button>

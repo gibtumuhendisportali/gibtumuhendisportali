@@ -84,7 +84,7 @@ export default async function AdminVerificationsPage() {
           </Link>
           <Link
             href="/dashboard"
-            className="border border-border px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
+            className="btn-press rounded-lg border border-border px-3.5 py-1.5 text-sm font-medium text-navy hover:border-navy"
           >
             {dict.adminVerifications.backToDashboard}
           </Link>

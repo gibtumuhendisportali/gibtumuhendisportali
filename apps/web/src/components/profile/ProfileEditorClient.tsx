@@ -306,7 +306,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
                   type="button"
                   disabled={avatarBusy}
                   onClick={handleAvatarRemove}
-                  className="border border-border bg-paper px-4 py-2 text-xs font-medium text-ink hover:border-navy disabled:opacity-60"
+                  className="rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-ink hover:border-navy disabled:opacity-60"
                 >
                   {dict.profile.avatarRemoveButton}
                 </button>
@@ -489,7 +489,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
                   href={cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="border border-border bg-paper px-4 py-2 text-xs font-medium text-navy hover:border-navy"
+                  className="btn-press rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-navy hover:border-navy"
                 >
                   {dict.profile.cvViewLink}
                 </a>
@@ -497,7 +497,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
                   type="button"
                   disabled={cvBusy}
                   onClick={() => void handleCvRemove()}
-                  className="border border-border bg-paper px-4 py-2 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800"
+                  className="rounded-lg border border-border bg-paper px-4 py-2 text-xs font-medium text-muted hover:border-red-400 hover:text-red-800"
                 >
                   {dict.profile.cvRemoveButton}
                 </button>
@@ -658,7 +658,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
         <button
           type="submit"
           disabled={isSaving}
-          className="border border-navy bg-navy px-7 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="rounded-lg border border-navy bg-navy px-7 py-3 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {isSaving ? dict.profile.savingButton : dict.profile.saveButton}
         </button>

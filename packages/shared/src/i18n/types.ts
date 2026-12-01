@@ -16,6 +16,18 @@ export interface Dictionary {
     loading: string;
     backToHome: string;
   };
+  toast: {
+    successTitle: string;
+    errorTitle: string;
+    infoTitle: string;
+    warningTitle: string;
+    close: string;
+    technicalErrorTitle: string;
+    technicalError: string;
+    networkError: string;
+    logoutPending: string;
+    logoutSuccess: string;
+  };
   nav: {
     home: string;
     network: string;
@@ -124,6 +136,7 @@ export interface Dictionary {
       successTitle: string;
       successBody: string;
       goToVerify: string;
+      successToast: string;
     };
     login: {
       eyebrow: string;
@@ -136,6 +149,7 @@ export interface Dictionary {
       emailNotConfirmed: string;
       callbackError: string;
       signoutError: string;
+      successToast: string;
     };
     verify: {
       eyebrow: string;
@@ -395,6 +409,7 @@ export interface Dictionary {
     kvkkLinkText: string;
     submitButton: string;
     submittingButton: string;
+    successToast: string;
     privacyDefaultNote: string;
   };
   adminVerifications: {

@@ -21,6 +21,20 @@ export const en: Dictionary = {
     loading: "Loading...",
     backToHome: "Back to Home",
   },
+  toast: {
+    successTitle: "Success",
+    errorTitle: "Something Went Wrong",
+    infoTitle: "Info",
+    warningTitle: "Missing Information",
+    close: "Dismiss notification",
+    technicalErrorTitle: "Technical Error",
+    technicalError:
+      "Due to a technical problem the action could not be completed. Please try again shortly.",
+    networkError:
+      "Could not reach the server. Check your internet connection and try again.",
+    logoutPending: "Signing out...",
+    logoutSuccess: "Signed out successfully. Your session has been closed securely.",
+  },
   nav: {
     home: "Home",
     network: "Alumni Network",
@@ -198,6 +212,7 @@ export const en: Dictionary = {
       successBody:
         "Your registration has been received. Click the verification link sent to your inbox to activate your account.",
       goToVerify: "Go to Verification Guide",
+      successToast: "Registration successful! A verification link has been sent to your email.",
     },
     login: {
       eyebrow: "Sign In",
@@ -213,6 +228,7 @@ export const en: Dictionary = {
         "The verification link is invalid or has expired. Please try again.",
       signoutError:
         "Could not reach the authentication server during sign-out; local session cookies on this device were cleared.",
+      successToast: "Signed in successfully, redirecting...",
     },
     verify: {
       eyebrow: "Email Verification",
@@ -495,6 +511,8 @@ export const en: Dictionary = {
     kvkkLinkText: "KVKK Disclosure & Privacy Principles",
     submitButton: "Submit Application",
     submittingButton: "Submitting...",
+    successToast:
+      "Your application has been submitted! You will get full portal access once an administrator approves it.",
     privacyDefaultNote:
       "Note: Your profile is hidden in the directory by default.",
   },
