@@ -5,6 +5,8 @@ import { useState } from "react";
 import type { Dictionary, FeaturedAnnouncement } from "@gibtu/shared";
 import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
 import { useToast } from "@/components/toast/ToastProvider";
+import { FloatingLabelInput } from "@/components/forms/FloatingLabelInput";
+import { BurstCheckbox } from "@/components/forms/BurstCheckbox";
 
 interface AdminAnnouncementClientProps {
   initial: FeaturedAnnouncement;
@@ -63,146 +65,135 @@ export function AdminAnnouncementClient({ initial, dict }: AdminAnnouncementClie
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5 border border-border bg-surface p-6">
-
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      className="space-y-5 border border-border bg-surface p-6"
+    >
       <label className="flex items-center gap-3 border border-border bg-paper px-4 py-3 text-sm font-medium text-navy">
-        <input
-          type="checkbox"
-          checked={isVisible}
-          onChange={(e) => setIsVisible(e.target.checked)}
-          className="h-4 w-4 accent-navy"
-        />
+        <BurstCheckbox checked={isVisible} onChange={(e) => setIsVisible(e.target.checked)} />
         <span>{dict.isVisibleLabel}</span>
       </label>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-6 pt-3 md:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.eyebrowLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-eyebrow"
+            label={dict.eyebrowLabel}
             type="text"
             required
             value={eyebrow}
             onChange={(e) => setEyebrow(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.statusBadgeLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-statusBadge"
+            label={dict.statusBadgeLabel}
             type="text"
             required
             value={statusBadge}
             onChange={(e) => setStatusBadge(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-              {dict.dayNumberLabel}
-            </label>
-            <input
+            <FloatingLabelInput
+              id="announcement-dayNumber"
+              label={dict.dayNumberLabel}
               type="text"
               required
               value={dayNumber}
               onChange={(e) => setDayNumber(e.target.value)}
-              className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-              {dict.monthLabel}
-            </label>
-            <input
+            <FloatingLabelInput
+              id="announcement-month"
+              label={dict.monthLabel}
               type="text"
               required
               value={monthLabel}
               onChange={(e) => setMonthLabel(e.target.value)}
-              className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.dayCaptionLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-dayCaption"
+            label={dict.dayCaptionLabel}
             type="text"
             required
             value={dayCaption}
             onChange={(e) => setDayCaption(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
 
         <div className="md:col-span-2">
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.titleLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-title"
+            label={dict.titleLabel}
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
 
-        <div className="md:col-span-2">
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+        <div className="relative md:col-span-2">
+          <label
+            htmlFor="announcement-description"
+            className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+          >
             {dict.descriptionLabel}
           </label>
           <textarea
+            id="announcement-description"
             required
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
           />
         </div>
 
-        <div className="md:col-span-2">
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+        <div className="relative md:col-span-2">
+          <label
+            htmlFor="announcement-note"
+            className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+          >
             {dict.noteLabel}
           </label>
           <textarea
+            id="announcement-note"
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+            className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.ctaLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-cta"
+            label={dict.ctaLabel}
             type="text"
             required
             value={ctaLabel}
             onChange={(e) => setCtaLabel(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-            {dict.ctaHrefLabel}
-          </label>
-          <input
+          <FloatingLabelInput
+            id="announcement-ctaHref"
+            label={dict.ctaHrefLabel}
             type="text"
             required
             value={ctaHref}
             onChange={(e) => setCtaHref(e.target.value)}
-            className="w-full border border-border bg-paper px-3 py-2 font-mono text-sm text-ink focus:border-navy focus:outline-none"
           />
         </div>
       </div>

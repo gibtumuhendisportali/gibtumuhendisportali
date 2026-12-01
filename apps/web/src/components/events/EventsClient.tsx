@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Dictionary, EventItem } from "@gibtu/shared";
 import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
 import { useToast } from "@/components/toast/ToastProvider";
+import { FloatingLabelInput } from "@/components/forms/FloatingLabelInput";
 
 interface ManageableCommunity {
   communityId: string;
@@ -52,9 +53,7 @@ export function EventsClient({
   const toast = useToast();
 
   const canCreate = canCreatePlatformWide || manageableCommunities.length > 0;
-  const manageableCommunityIds = new Set(
-    manageableCommunities.map((comm) => comm.communityId),
-  );
+  const manageableCommunityIds = new Set(manageableCommunities.map((comm) => comm.communityId));
   const defaultCommunityId = canCreatePlatformWide
     ? ""
     : (manageableCommunities[0]?.communityId ?? "");
@@ -196,7 +195,6 @@ export function EventsClient({
 
   return (
     <div className="space-y-8">
-
       {events.length === 0 ? (
         <div className="border border-border bg-surface p-8 text-center text-sm text-muted">
           {dict.emptyState}
@@ -325,49 +323,56 @@ export function EventsClient({
           <h2 className="font-heading text-xl font-semibold text-navy">
             {dict.createSectionTitle}
           </h2>
-          <form onSubmit={(e) => void handleCreateEvent(e)} className="mt-5 grid gap-4 md:grid-cols-2">
+          <form
+            onSubmit={(e) => void handleCreateEvent(e)}
+            className="mt-5 grid gap-4 md:grid-cols-2"
+          >
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-                {dict.titleLabel}
-              </label>
-              <input
+              <FloatingLabelInput
+                id="event-title"
+                label={dict.titleLabel}
                 type="text"
                 required
                 minLength={4}
                 maxLength={140}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
 
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+            <div className="relative md:col-span-2">
+              <label
+                htmlFor="event-description"
+                className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+              >
                 {dict.descriptionLabel}
               </label>
               <textarea
+                id="event-description"
                 required
                 minLength={10}
                 maxLength={2000}
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+                className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+            <div className="relative">
+              <label
+                htmlFor="event-community"
+                className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+              >
                 {dict.communityLabel}
               </label>
               <select
+                id="event-community"
                 value={communityId}
                 onChange={(e) => setCommunityId(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+                className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
               >
-                {canCreatePlatformWide && (
-                  <option value="">{dict.platformWideLabel}</option>
-                )}
+                {canCreatePlatformWide && <option value="">{dict.platformWideLabel}</option>}
                 {manageableCommunities.map((comm) => (
                   <option key={comm.communityId} value={comm.communityId}>
                     {comm.communityName}
@@ -377,84 +382,84 @@ export function EventsClient({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-                {dict.locationLabel}
-              </label>
-              <input
+              <FloatingLabelInput
+                id="event-location"
+                label={dict.locationLabel}
                 type="text"
                 required
                 minLength={2}
                 maxLength={160}
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+            <div className="relative">
+              <label
+                htmlFor="event-startsAt"
+                className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+              >
                 {dict.startsAtLabel}
               </label>
               <input
+                id="event-startsAt"
                 type="datetime-local"
                 required
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+                className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+            <div className="relative">
+              <label
+                htmlFor="event-endsAt"
+                className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-paper px-1 text-xs font-medium text-navy"
+              >
                 {dict.endsAtLabel}
               </label>
               <input
+                id="event-endsAt"
                 type="datetime-local"
                 required
                 value={endsAt}
                 onChange={(e) => setEndsAt(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+                className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-                {dict.capacityInputLabel}
-              </label>
-              <input
+              <FloatingLabelInput
+                id="event-capacity"
+                label={dict.capacityInputLabel}
                 type="number"
                 required
                 min={1}
                 max={5000}
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-                {dict.badgeTitleLabel}
-              </label>
-              <input
+              <FloatingLabelInput
+                id="event-badgeTitle"
+                label={dict.badgeTitleLabel}
                 type="text"
                 maxLength={100}
                 value={badgeTitle}
                 onChange={(e) => setBadgeTitle(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
 
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
-                {dict.badgeDescriptionLabel}
-              </label>
-              <input
+              <FloatingLabelInput
+                id="event-badgeDescription"
+                label={dict.badgeDescriptionLabel}
                 type="text"
                 maxLength={240}
                 value={badgeDescription}
                 onChange={(e) => setBadgeDescription(e.target.value)}
-                className="w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
               />
             </div>
 

@@ -146,3 +146,20 @@ h4 {
     animation: none;
   }
 }
+
+/* Checkbox click bubbles (BurstCheckbox) */
+@keyframes checkbox-burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(var(--burst-angle)) translateY(-14px) scale(0.2);
+    opacity: 0;
+  }
+}
+.checkbox-burst-dot {
+  left: 0;
+  top: 0;
+  animation: checkbox-burst 450ms ease-out forwards;
+}

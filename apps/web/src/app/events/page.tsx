@@ -85,12 +85,6 @@ export default async function EventsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/events/self-check-in"
-            className="btn-press rounded-lg border border-brass bg-surface px-3.5 py-2 text-xs font-medium text-navy hover:bg-brass/10"
-          >
-            {dict.events.selfCheckInLink}
-          </Link>
-          <Link
             href="/tickets"
             className="btn-press rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium text-navy hover:border-navy"
           >
@@ -107,6 +101,19 @@ export default async function EventsPage() {
           manageableCommunities={manageableCommunities}
           isVerifiedMember={isVerifiedMember}
         />
+      </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brass bg-surface p-5 shadow-sm">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brass">QR Katılım</p>
+          <p className="mt-1 text-sm text-muted">Etkinlik alanındaki QR kodu okutarak katılımınızı tescil edin.</p>
+        </div>
+        <Link
+          href="/events/self-check-in"
+          className="btn-press rounded-lg border border-brass bg-brass px-4 py-2 text-xs font-medium text-navy transition-opacity hover:opacity-90"
+        >
+          {dict.events.selfCheckInLink}
+        </Link>
       </div>
     </PortalShell>
   );

@@ -11,6 +11,8 @@ import {
 } from "@gibtu/shared";
 import { portalFetch, toastTechnicalError } from "@/components/toast/feedback";
 import { useToast } from "@/components/toast/ToastProvider";
+import { FloatingLabelInput } from "@/components/forms/FloatingLabelInput";
+import { BurstCheckbox } from "@/components/forms/BurstCheckbox";
 
 const dict = getDictionary("tr");
 
@@ -182,8 +184,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
       headline,
       company,
       jobTitle,
-      employmentStatus:
-        employmentStatus === "" ? null : (employmentStatus as EmploymentStatus),
+      employmentStatus: employmentStatus === "" ? null : (employmentStatus as EmploymentStatus),
       city,
       bio,
       skills,
@@ -281,69 +282,51 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="fullName" className="block text-xs font-medium text-navy">
-                {dict.profile.fullNameLabel}
-              </label>
-              <input
-                id="fullName"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="fullName"
+              label={dict.profile.fullNameLabel}
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="headline" className="block text-xs font-medium text-navy">
-                {dict.profile.headlineLabel}
-              </label>
-              <input
-                id="headline"
-                type="text"
-                value={headline}
-                placeholder={dict.profile.headlinePlaceholder}
-                onChange={(e) => setHeadline(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="headline"
+              label={dict.profile.headlineLabel}
+              type="text"
+              value={headline}
+              onChange={(e) => setHeadline(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="company" className="block text-xs font-medium text-navy">
-                {dict.profile.companyLabel}
-              </label>
-              <input
-                id="company"
-                type="text"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="company"
+              label={dict.profile.companyLabel}
+              type="text"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="jobTitle" className="block text-xs font-medium text-navy">
-                {dict.profile.jobTitleLabel}
-              </label>
-              <input
-                id="jobTitle"
-                type="text"
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="jobTitle"
+              label={dict.profile.jobTitleLabel}
+              type="text"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="employmentStatus" className="block text-xs font-medium text-navy">
+            <div className="relative">
+              <label
+                htmlFor="employmentStatus"
+                className="pointer-events-none absolute -top-2 left-2.5 bg-paper px-1 text-xs font-medium text-navy"
+              >
                 {dict.profile.employmentStatusLabel}
               </label>
               <select
                 id="employmentStatus"
                 value={employmentStatus}
                 onChange={(e) => setEmploymentStatus(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+                className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
               >
                 <option value="">{dict.profile.employmentStatusPlaceholder}</option>
                 {EMPLOYMENT_STATUSES.map((status) => {
@@ -364,22 +347,20 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
               </select>
             </div>
 
-            <div>
-              <label htmlFor="city" className="block text-xs font-medium text-navy">
-                {dict.profile.cityLabel}
-              </label>
-              <input
-                id="city"
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="city"
+              label={dict.profile.cityLabel}
+              type="text"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+            />
           </div>
 
-          <div>
-            <label htmlFor="bio" className="block text-xs font-medium text-navy">
+          <div className="relative">
+            <label
+              htmlFor="bio"
+              className="pointer-events-none absolute -top-2 left-2.5 bg-paper px-1 text-xs font-medium text-navy"
+            >
               {dict.profile.bioLabel}
             </label>
             <textarea
@@ -388,38 +369,28 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
               maxLength={600}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              className="block w-full rounded-lg border border-border bg-paper px-3.5 py-3 text-sm text-ink transition-colors duration-150 focus:border-navy focus:outline-none"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="skills" className="block text-xs font-medium text-navy">
-                {dict.profile.skillsLabel}
-              </label>
-              <input
-                id="skills"
-                type="text"
-                value={skillsText}
-                onChange={(e) => setSkillsText(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-ink-muted">{dict.profile.skillsHint}</p>
-            </div>
+            <FloatingLabelInput
+              id="skills"
+              label={dict.profile.skillsLabel}
+              hint={dict.profile.skillsHint}
+              type="text"
+              value={skillsText}
+              onChange={(e) => setSkillsText(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="interests" className="block text-xs font-medium text-navy">
-                {dict.profile.interestsLabel}
-              </label>
-              <input
-                id="interests"
-                type="text"
-                value={interestsText}
-                onChange={(e) => setInterestsText(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-ink-muted">{dict.profile.interestsHint}</p>
-            </div>
+            <FloatingLabelInput
+              id="interests"
+              label={dict.profile.interestsLabel}
+              hint={dict.profile.interestsHint}
+              type="text"
+              value={interestsText}
+              onChange={(e) => setInterestsText(e.target.value)}
+            />
           </div>
         </section>
 
@@ -470,70 +441,45 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="contactEmail" className="block text-xs font-medium text-navy">
-                {dict.profile.contactEmailLabel}
-              </label>
-              <input
-                id="contactEmail"
-                type="email"
-                value={contactEmail}
-                onChange={(e) => setContactEmail(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="contactEmail"
+              label={dict.profile.contactEmailLabel}
+              type="email"
+              value={contactEmail}
+              onChange={(e) => setContactEmail(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="phone" className="block text-xs font-medium text-navy">
-                {dict.profile.phoneLabel}
-              </label>
-              <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="phone"
+              label={dict.profile.phoneLabel}
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="linkedinUrl" className="block text-xs font-medium text-navy">
-                {dict.profile.linkedinLabel}
-              </label>
-              <input
-                id="linkedinUrl"
-                type="url"
-                value={linkedinUrl}
-                onChange={(e) => setLinkedinUrl(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="linkedinUrl"
+              label={dict.profile.linkedinLabel}
+              type="url"
+              value={linkedinUrl}
+              onChange={(e) => setLinkedinUrl(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="githubUrl" className="block text-xs font-medium text-navy">
-                {dict.profile.githubLabel}
-              </label>
-              <input
-                id="githubUrl"
-                type="url"
-                value={githubUrl}
-                onChange={(e) => setGithubUrl(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="githubUrl"
+              label={dict.profile.githubLabel}
+              type="url"
+              value={githubUrl}
+              onChange={(e) => setGithubUrl(e.target.value)}
+            />
 
-            <div>
-              <label htmlFor="websiteUrl" className="block text-xs font-medium text-navy">
-                {dict.profile.websiteLabel}
-              </label>
-              <input
-                id="websiteUrl"
-                type="url"
-                value={websiteUrl}
-                onChange={(e) => setWebsiteUrl(e.target.value)}
-                className="mt-1.5 w-full border border-border bg-paper px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
-              />
-            </div>
+            <FloatingLabelInput
+              id="websiteUrl"
+              label={dict.profile.websiteLabel}
+              type="url"
+              value={websiteUrl}
+              onChange={(e) => setWebsiteUrl(e.target.value)}
+            />
           </div>
         </section>
 
@@ -544,8 +490,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </h2>
 
           <label className="flex items-start gap-3 border-t border-border pt-4">
-            <input
-              type="checkbox"
+            <BurstCheckbox
               checked={directoryVisible}
               onChange={(e) => setDirectoryVisible(e.target.checked)}
               className="mt-1"
@@ -561,8 +506,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </label>
 
           <label className="flex items-start gap-3 border-t border-border pt-4">
-            <input
-              type="checkbox"
+            <BurstCheckbox
               checked={showContactInfo}
               onChange={(e) => setShowContactInfo(e.target.checked)}
               className="mt-1"
@@ -578,8 +522,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </label>
 
           <label className="flex items-start gap-3 border-t border-border pt-4">
-            <input
-              type="checkbox"
+            <BurstCheckbox
               checked={showProfessionalLinks}
               onChange={(e) => setShowProfessionalLinks(e.target.checked)}
               className="mt-1"
@@ -595,8 +538,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
           </label>
 
           <label className="flex items-start gap-3 border-t border-border pt-4">
-            <input
-              type="checkbox"
+            <BurstCheckbox
               checked={showCv}
               onChange={(e) => setShowCv(e.target.checked)}
               className="mt-1"
@@ -605,9 +547,7 @@ export function ProfileEditorClient({ initialProfile }: ProfileEditorClientProps
               <span className="block text-sm font-medium text-navy">
                 {dict.profile.showCvLabel}
               </span>
-              <span className="mt-0.5 block text-xs text-ink-muted">
-                {dict.profile.showCvHint}
-              </span>
+              <span className="mt-0.5 block text-xs text-ink-muted">{dict.profile.showCvHint}</span>
             </span>
           </label>
         </section>

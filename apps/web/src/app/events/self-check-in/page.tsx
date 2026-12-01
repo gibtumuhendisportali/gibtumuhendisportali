@@ -60,7 +60,7 @@ export default async function EventSelfCheckInPage(props: {
   }
 
   return (
-    <PortalShell me={meData.user} profile={meData.profile} activeNav="selfCheckIn">
+    <PortalShell me={meData.user} profile={meData.profile} activeNav="events">
       <div className="mx-auto max-w-3xl">
         <p className="text-xs font-medium uppercase tracking-widest text-brass">
           {dict.selfCheckIn.eyebrow}

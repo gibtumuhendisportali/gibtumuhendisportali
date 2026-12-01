@@ -15,6 +15,7 @@ import {
   toastTechnicalError,
 } from "@/components/toast/feedback";
 import { useToast } from "@/components/toast/ToastProvider";
+import { BurstCheckbox } from "@/components/forms/BurstCheckbox";
 
 const dict = getDictionary("tr");
 
@@ -203,8 +204,7 @@ export function OnboardingForm() {
 
       <div className="space-y-3 border-t border-border pt-4">
         <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink">
-          <input
-            type="checkbox"
+          <BurstCheckbox
             checked={kvkkDisclosureAccepted}
             onChange={(e) => setKvkkDisclosureAccepted(e.target.checked)}
             className="mt-0.5"
@@ -222,8 +222,7 @@ export function OnboardingForm() {
         </label>
 
         <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-muted">
-          <input
-            type="checkbox"
+          <BurstCheckbox
             checked={kvkkExplicitConsent}
             onChange={(e) => setKvkkExplicitConsent(e.target.checked)}
             className="mt-0.5"

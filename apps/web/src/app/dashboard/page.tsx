@@ -58,12 +58,6 @@ export default async function DashboardPage() {
   const d1User = me?.user ?? null;
   const d1Profile = me?.profile ?? null;
   const resolvedEmail = d1User?.email ?? user.email ?? "-";
-  const isVerifiedMember = d1User?.verificationStatus === "verified";
-  const isPlatformAdmin =
-    d1User?.role === "platform_admin" && isVerifiedMember;
-  const canCheckIn =
-    isVerifiedMember &&
-    (isPlatformAdmin || (d1User?.communityPermissions.length ?? 0) > 0);
 
   if (!d1User) {
     return (
@@ -203,45 +197,6 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        {(canCheckIn || isPlatformAdmin) && (
-          <section className="mt-8 border border-brass bg-surface p-6">
-            <h2 className="font-heading text-lg font-semibold text-navy">
-              Yönetim ve Organizasyon Araçları
-            </h2>
-            <div className="mt-4 flex flex-wrap gap-3">
-              {canCheckIn && (
-                <Link
-                  href="/check-in"
-                  className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
-                >
-                  {dict.dashboard.checkInLink}
-                </Link>
-              )}
-              {isPlatformAdmin && (
-                <>
-                  <Link
-                    href="/admin/verifications"
-                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
-                  >
-                    {dict.dashboard.adminQueueLink}
-                  </Link>
-                  <Link
-                    href="/admin/communities"
-                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
-                  >
-                    {dict.dashboard.adminCommunitiesLink}
-                  </Link>
-                  <Link
-                    href="/admin/announcement"
-                    className="btn-press rounded-lg border border-brass bg-paper px-4 py-2 text-xs font-medium text-navy hover:bg-brass/10"
-                  >
-                    {dict.dashboard.adminAnnouncementLink}
-                  </Link>
-                </>
-              )}
-            </div>
-          </section>
-        )}
       </div>
     </PortalShell>
   );
