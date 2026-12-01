@@ -53,7 +53,7 @@ export function SiteHeader() {
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-ink-muted transition-colors hover:text-navy"
+              className="relative py-1 text-sm font-medium text-ink-muted transition-colors hover:text-navy focus-visible:text-navy focus-visible:outline-none after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-navy after:transition-transform after:duration-300 after:ease-out after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none"
             >
               {item.label}
             </a>

@@ -700,13 +700,13 @@ export default async function HomePage() {
                   </a>
                 </li>
                 <li>
-                  <a href="#etkinlikler" className="hover:text-navy">
-                    {dict.nav.events}
+                  <a href="#kurucu-topluluklar" className="hover:text-navy">
+                    {dict.nav.about}
                   </a>
                 </li>
                 <li>
-                  <a href="#kurucu-topluluklar" className="hover:text-navy">
-                    {dict.nav.about}
+                  <a href="#etkinlikler" className="hover:text-navy">
+                    {dict.nav.events}
                   </a>
                 </li>
               </ul>
